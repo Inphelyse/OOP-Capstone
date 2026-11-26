@@ -470,7 +470,7 @@
                                   <text value="Total Products"/>
                                 </properties>
                               </component>
-                              <component id="79b9c" class="javax.swing.JLabel">
+                              <component id="79b9c" class="javax.swing.JLabel" binding="totalProductlbl">
                                 <constraints>
                                   <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                                 </constraints>
@@ -504,7 +504,7 @@
                                   <text value="Total earnings"/>
                                 </properties>
                               </component>
-                              <component id="b9ce7" class="javax.swing.JLabel">
+                              <component id="b9ce7" class="javax.swing.JLabel" binding="totalEarninglbl">
                                 <constraints>
                                   <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                                 </constraints>
@@ -538,7 +538,7 @@
                                   <text value="Completed"/>
                                 </properties>
                               </component>
-                              <component id="71e84" class="javax.swing.JLabel">
+                              <component id="71e84" class="javax.swing.JLabel" binding="completedlbl">
                                 <constraints>
                                   <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                                 </constraints>
@@ -572,7 +572,7 @@
                                   <text value="Pending"/>
                                 </properties>
                               </component>
-                              <component id="46f8e" class="javax.swing.JLabel">
+                              <component id="46f8e" class="javax.swing.JLabel" binding="pendinglbl">
                                 <constraints>
                                   <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                                 </constraints>
@@ -1380,7 +1380,7 @@
                         <margin top="0" left="0" bottom="0" right="0"/>
                         <constraints>
                           <grid row="11" column="0" row-span="1" col-span="8" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                            <preferred-size width="50" height="200"/>
+                            <preferred-size width="50" height="100"/>
                           </grid>
                         </constraints>
                         <properties>

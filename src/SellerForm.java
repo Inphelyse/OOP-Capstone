@@ -39,6 +39,18 @@ public class SellerForm extends JFrame {
     private JLabel greetUsername;
     private JPanel ProductDetails;
     private JTextField quantityfield;
+    private JLabel totalProductlbl;
+    private JLabel pendinglbl;
+    private JLabel completedlbl;
+    private JLabel totalEarninglbl;
+    private double totalEarnings;
+    private int totalOrders;
+    private int totalPending;
+    private int totalCompleted;
+    private int totalProduct;
+
+
+
 
     public SellerForm(String username, String _accountType){
 
@@ -78,12 +90,23 @@ public class SellerForm extends JFrame {
             this.dispose();
         });
         showPage("dashboard");
+        totalEarnings=0.00;
+        totalOrders= 0;
+        totalPending=0;
+        totalCompleted=0;
+        totalProduct=0;
 
         dashboardButton.addActionListener(e->showPage("dashboard"));
         myProductButton.addActionListener(e->showPage("Myproducts"));
         addProductsButton.addActionListener(e->showPage("addproducts"));
         FeedbackBtn.addActionListener(e->showPage("feedback"));
         OrderHistoryBtn.addActionListener(e->showPage("OrderHistory"));
+
+        totalEarninglbl.setText(String.valueOf(String.format("%.2f", totalEarnings)));
+        totalProductlbl.setText(String.valueOf(totalProduct));
+        pendinglbl.setText(String.valueOf(totalPending));
+        completedlbl.setText(String.valueOf(totalCompleted));
+
 
         setContentPane(PnlMain);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
