@@ -1,7 +1,9 @@
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.awt.*;
+import java.io.*;
 
 public class SellerForm extends JFrame {
     private JPanel SellerPnl;
@@ -20,7 +22,6 @@ public class SellerForm extends JFrame {
     private JPanel AddProductPnl;
     private JPanel productInfo;
     private JTextField ProductName;
-    private JTextField textField2;
     private JButton uploadProductImageButton;
     private JButton saveProductButton;
     private JButton clearButton;
@@ -43,6 +44,7 @@ public class SellerForm extends JFrame {
     private JLabel pendinglbl;
     private JLabel completedlbl;
     private JLabel totalEarninglbl;
+    private JTable orderTable;
     private double totalEarnings;
     private int totalOrders;
     private int totalPending;
@@ -85,6 +87,8 @@ public class SellerForm extends JFrame {
 
 
 
+generatetable();
+
         LogOutSeller.addActionListener(e->{
             BossStore.showLogInPanel();
             this.dispose();
@@ -116,6 +120,21 @@ public class SellerForm extends JFrame {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
         date.setText(LocalDate.now().format(formatter));
 
+
+    }
+    private void generatetable(){
+        try(BufferedReader br = new BufferedReader(new FileReader("Persons/customer.txt"))){
+            String[] columns = {"Role", "Name", "Username", "Number", "Location"};
+            DefaultTableModel model = new DefaultTableModel(columns, 0);
+            orderTable.setModel(model);
+            String line = null;
+            while((line = br.readLine()) != null){
+                String[] customerInfo = line.split("\\|");
+                model.addRow(new String[]{customerInfo[0], customerInfo[1], customerInfo[2], customerInfo[3], customerInfo[4]});
+            }
+        }catch(IOException e){
+            System.out.println("No customers Info!");
+        }
 
     }
 

@@ -253,7 +253,7 @@
                     </properties>
                     <border type="none"/>
                     <children>
-                      <grid id="3383c" layout-manager="GridLayoutManager" row-count="4" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="12">
+                      <grid id="3383c" layout-manager="GridLayoutManager" row-count="3" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="12">
                         <margin top="16" left="18" bottom="16" right="18"/>
                         <constraints>
                           <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
@@ -338,36 +338,10 @@
                               </component>
                             </children>
                           </grid>
-                          <scrollpane id="a5efc">
-                            <constraints>
-                              <grid row="2" column="0" row-span="1" col-span="3" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                                <preferred-size width="-1" height="300"/>
-                              </grid>
-                            </constraints>
-                            <properties/>
-                            <border type="line">
-                              <color color="-12957072"/>
-                            </border>
-                            <children>
-                              <component id="7a566" class="javax.swing.JTable">
-                                <constraints/>
-                                <properties>
-                                  <background color="-14207655"/>
-                                  <font name="Segoe UI" size="13" style="0"/>
-                                  <foreground color="-1643277"/>
-                                  <gridColor color="-12957072"/>
-                                  <rowHeight value="44"/>
-                                  <selectionBackground color="-12957072"/>
-                                  <selectionForeground color="-1"/>
-                                  <showVerticalLines value="false"/>
-                                </properties>
-                              </component>
-                            </children>
-                          </scrollpane>
                           <grid id="fcdb3" layout-manager="GridLayoutManager" row-count="1" column-count="5" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="-1">
                             <margin top="0" left="0" bottom="0" right="0"/>
                             <constraints>
-                              <grid row="3" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                              <grid row="2" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                             </constraints>
                             <properties>
                               <opaque value="false"/>
@@ -437,7 +411,7 @@
                           </grid>
                         </children>
                       </grid>
-                      <grid id="4b97b" binding="Summary_Report_Pnl" layout-manager="GridLayoutManager" row-count="1" column-count="4" same-size-horizontally="false" same-size-vertically="false" hgap="16" vgap="-1">
+                      <grid id="4b97b" binding="Summary_Report_Pnl" layout-manager="GridLayoutManager" row-count="2" column-count="4" same-size-horizontally="false" same-size-vertically="false" hgap="16" vgap="-1">
                         <margin top="0" left="0" bottom="0" right="0"/>
                         <constraints>
                           <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
@@ -584,6 +558,32 @@
                               </component>
                             </children>
                           </grid>
+                          <scrollpane id="a5efc">
+                            <constraints>
+                              <grid row="1" column="0" row-span="1" col-span="3" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false">
+                                <preferred-size width="-1" height="300"/>
+                              </grid>
+                            </constraints>
+                            <properties/>
+                            <border type="line">
+                              <color color="-12957072"/>
+                            </border>
+                            <children>
+                              <component id="7a566" class="javax.swing.JTable" binding="orderTable">
+                                <constraints/>
+                                <properties>
+                                  <background color="-14207655"/>
+                                  <font name="Segoe UI" size="13" style="0"/>
+                                  <foreground color="-1643277"/>
+                                  <gridColor color="-12957072"/>
+                                  <rowHeight value="44"/>
+                                  <selectionBackground color="-12957072"/>
+                                  <selectionForeground color="-1"/>
+                                  <showVerticalLines value="false"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </scrollpane>
                         </children>
                       </grid>
                     </children>
@@ -1022,7 +1022,7 @@
                       </grid>
                     </children>
                   </grid>
-                  <grid id="a278" binding="AddProductPnl" layout-manager="GridLayoutManager" row-count="14" column-count="8" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                  <grid id="a278" binding="AddProductPnl" layout-manager="GridLayoutManager" row-count="13" column-count="8" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                     <margin top="16" left="18" bottom="16" right="18"/>
                     <constraints>
                       <grid row="4" column="0" row-span="1" col-span="2" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
@@ -1103,107 +1103,9 @@
                           <text value=""/>
                         </properties>
                       </component>
-                      <grid id="17ae1" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-                        <margin top="0" left="0" bottom="0" right="0"/>
-                        <constraints>
-                          <grid row="5" column="0" row-span="1" col-span="8" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
-                        </constraints>
-                        <properties>
-                          <background color="-14207655"/>
-                        </properties>
-                        <border type="none"/>
-                        <children>
-                          <grid id="45a77" layout-manager="GridLayoutManager" row-count="2" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-                            <margin top="0" left="0" bottom="0" right="0"/>
-                            <constraints>
-                              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
-                            </constraints>
-                            <properties>
-                              <background color="-14207655"/>
-                              <focusTraversalPolicyProvider value="true"/>
-                            </properties>
-                            <border type="none"/>
-                            <children>
-                              <component id="4d62a" class="javax.swing.JLabel">
-                                <constraints>
-                                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-                                </constraints>
-                                <properties>
-                                  <autoscrolls value="false"/>
-                                  <font name="Segoe UI" size="14"/>
-                                  <foreground color="-1"/>
-                                  <text value="Size:"/>
-                                </properties>
-                              </component>
-                              <component id="eb150" class="javax.swing.JTextField" binding="textField2" default-binding="true">
-                                <constraints>
-                                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
-                                    <preferred-size width="150" height="-1"/>
-                                  </grid>
-                                </constraints>
-                                <properties>
-                                  <font size="16"/>
-                                </properties>
-                              </component>
-                              <hspacer id="1447d">
-                                <constraints>
-                                  <grid row="1" column="2" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-                                </constraints>
-                              </hspacer>
-                              <hspacer id="4c26e">
-                                <constraints>
-                                  <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-                                </constraints>
-                              </hspacer>
-                            </children>
-                          </grid>
-                          <grid id="59509" layout-manager="GridLayoutManager" row-count="2" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-                            <margin top="0" left="0" bottom="0" right="0"/>
-                            <constraints>
-                              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
-                            </constraints>
-                            <properties>
-                              <background color="-14207655"/>
-                            </properties>
-                            <border type="none"/>
-                            <children>
-                              <component id="ca168" class="javax.swing.JLabel">
-                                <constraints>
-                                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-                                </constraints>
-                                <properties>
-                                  <font name="Segoe UI" size="14"/>
-                                  <foreground color="-1"/>
-                                  <text value="Brand:"/>
-                                </properties>
-                              </component>
-                              <component id="8eefe" class="javax.swing.JTextField" default-binding="true">
-                                <constraints>
-                                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
-                                    <preferred-size width="150" height="-1"/>
-                                  </grid>
-                                </constraints>
-                                <properties>
-                                  <font size="16"/>
-                                </properties>
-                              </component>
-                              <hspacer id="5bf3b">
-                                <constraints>
-                                  <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-                                </constraints>
-                              </hspacer>
-                              <hspacer id="ca37e">
-                                <constraints>
-                                  <grid row="1" column="2" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-                                </constraints>
-                              </hspacer>
-                            </children>
-                          </grid>
-                        </children>
-                      </grid>
                       <component id="20c15" class="javax.swing.JLabel">
                         <constraints>
-                          <grid row="6" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                          <grid row="5" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
                           <font name="Segoe UI" size="16"/>
@@ -1213,7 +1115,7 @@
                       </component>
                       <component id="26adb" class="javax.swing.JTextField">
                         <constraints>
-                          <grid row="7" column="0" row-span="1" col-span="8" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                          <grid row="6" column="0" row-span="1" col-span="8" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
                             <preferred-size width="50" height="50"/>
                           </grid>
                         </constraints>
@@ -1223,7 +1125,7 @@
                       </component>
                       <component id="bb972" class="javax.swing.JLabel">
                         <constraints>
-                          <grid row="8" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                          <grid row="7" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
                           <font name="Segoe UI" size="16" style="1"/>
@@ -1234,7 +1136,7 @@
                       <grid id="135a9" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                         <margin top="0" left="0" bottom="0" right="0"/>
                         <constraints>
-                          <grid row="9" column="0" row-span="1" col-span="8" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                          <grid row="8" column="0" row-span="1" col-span="8" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
                           <background color="-14207655"/>
@@ -1333,7 +1235,7 @@
                       </grid>
                       <component id="9ce2f" class="javax.swing.JLabel">
                         <constraints>
-                          <grid row="10" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                          <grid row="9" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
                           <font name="Segoe UI" size="16" style="1"/>
@@ -1343,7 +1245,7 @@
                       </component>
                       <component id="130b1" class="javax.swing.JButton" binding="uploadProductImageButton" default-binding="true">
                         <constraints>
-                          <grid row="12" column="0" row-span="1" col-span="8" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="11" column="0" row-span="1" col-span="8" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
                           <text value="Upload Product Image"/>
@@ -1351,7 +1253,7 @@
                       </component>
                       <component id="28cfa" class="javax.swing.JButton" binding="saveProductButton" default-binding="true">
                         <constraints>
-                          <grid row="13" column="6" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="12" column="6" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
                           <background color="-875199"/>
@@ -1362,7 +1264,7 @@
                       </component>
                       <component id="b96fd" class="javax.swing.JButton" binding="clearButton" default-binding="true">
                         <constraints>
-                          <grid row="13" column="5" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="12" column="5" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
                           <background color="-13882067"/>
@@ -1373,13 +1275,13 @@
                       </component>
                       <hspacer id="af79b">
                         <constraints>
-                          <grid row="13" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="12" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                         </constraints>
                       </hspacer>
                       <grid id="5858d" binding="ProductImagePnl" layout-manager="GridLayoutManager" row-count="1" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                         <margin top="0" left="0" bottom="0" right="0"/>
                         <constraints>
-                          <grid row="11" column="0" row-span="1" col-span="8" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false">
+                          <grid row="10" column="0" row-span="1" col-span="8" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false">
                             <preferred-size width="50" height="100"/>
                           </grid>
                         </constraints>
