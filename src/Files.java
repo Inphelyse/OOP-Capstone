@@ -346,8 +346,13 @@ public class Files {
     public static void saveHistory(String action, String username, String role, String admin) throws IOException {
         File file = new File("Persons/history.txt");
 
+        // Getting the current date and time
+        LocalDateTime myObj = LocalDateTime.now();
+        DateTimeFormatter myFormat = DateTimeFormatter.ofPattern("MMM dd, yyyy hh:mm a");
+        String dateTime = myObj.format(myFormat);
+
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file, true))) {
-            bw.write(action + "|" + username + "|" + role + "|" + admin);
+            bw.write(action + "|" + username + "|" + role + "|" + admin + "|" + dateTime);
             bw.newLine();
         }
     }

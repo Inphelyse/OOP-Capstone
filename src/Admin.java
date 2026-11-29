@@ -2,6 +2,8 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.io.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 
@@ -222,6 +224,9 @@ public class Admin extends JFrame {
             this.dispose();
         });
 
+        LocalDateTime myObj = LocalDateTime.now();
+        DateTimeFormatter myFormat = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
+        currentDate.setText(myObj.format(myFormat));
 
         int _customerTotal = Files.customerTotal();
         int _sellerTotal = Files.sellerTotal();
@@ -304,10 +309,31 @@ public class Admin extends JFrame {
             removeAccount(account[0], account);
         });
 
+        //
+        BannedTbl.getSelectionModel().addListSelectionListener(e -> {
+            int row = BannedTbl.getSelectedRow();
+
+            if (row < 0 || row >= bannedAccounts.size()) {
+                accountPhoneNumBannedAcc.setText("");
+                return;
+            }
+            accountPhoneNumBannedAcc.setText(bannedAccounts.get(row)[3]);
+        });
+
         HomeBtn.addActionListener(e -> {
             showAccountCounts();
             loadUpdatedAct();
             loadReports();
+        });
+        SellersButton.addActionListener(e -> showAccountCounts());
+        CustomersBtn.addActionListener(e -> showAccountCounts());
+        CouriersBtn.addActionListener(e -> showAccountCounts());
+//
+        FeedbackBtn.addActionListener(e -> loadReports());
+
+        viewFullHistoryButton.addActionListener(e -> {
+            loadActivityHistory();
+            showPage("history");
         });
 
         activityLogHistoryTbl.getSelectionModel().addListSelectionListener(e -> {
@@ -394,23 +420,33 @@ public class Admin extends JFrame {
     // This is for Moderation History, where the admin can see the history when they banned, unbanned, and removed an account
     // Activity Log Table
     private void loadActivityHistory() {
-        String[] columns = {"Action", "Username", "Role", "Admin"};
-        DefaultTableModel model = new DefaultTableModel(columns, 0);
-
-        File file = new File("Persons/history.txt");
-
-        if (file.exists()) {
-            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    String[] parts = line.split("\\|", -1);
-                    if (parts.length == 4) {
-                        model.addRow(parts);
-                    }
-                }
-            } catch (IOException e) {
-                JOptionPane.showMessageDialog(this, e.getMessage());
+        String[] columns = {"Action", "Username", "Role", "Admin", "Date and Time"};
+        DefaultTableModel model = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
             }
+        };
+
+        historyList.clear();
+
+        try {
+            ArrayList<String[]> history = Files.readHistory();
+
+            String search = activityLogAccountSearch.getText().trim().toLowerCase();
+            // The newest activity is shown first
+            for (int i = history.size() - 1; i >= 0; i--) {
+                String[] parts = history.get(i);
+                String all = (parts[0] + " " + parts[1] + " " + parts[2] + " " + parts[3]).toLowerCase();
+
+                if (all.contains(search)) {
+                    historyList.add(parts);
+                    model.addRow(parts);
+                }
+            }
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
         }
 
         activityLogHistoryTbl.setModel(model);
@@ -812,8 +848,36 @@ public class Admin extends JFrame {
         accountGotWhat.setText("Account " + parts[0].toLowerCase());
         accountUsernameRemovedAccount.setText(parts[1]);
         accountTypeRemoved.setText(parts[2] + " account");
-
+        reasonForRemoving.setText(getReason(parts[0], parts[2], parts[1]));
         //accountT
+    }
+
+    private String getReason(String action, String role, String username) {
+        String fileName;
+        String reason = "No reason saved";
+
+        if (action.equals("Banned")) {
+            fileName = "banned";
+        } else if (action.equals("Removed")) {
+            fileName = "removed";
+        } else {
+            return "Wala lang. Trip lang namin";
+        }
+
+
+        try {
+            ArrayList<String[]> accounts = Files.readAccounts(fileName);
+            for (int i = 0; i < accounts.size(); i++) {
+                String[] parts = accounts.get(i);
+                if (parts[0].equalsIgnoreCase(role) && parts[1].equals(username) && parts.length >= 6) {
+                    reason = parts[5];
+                }
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+
+        return reason;
     }
 
     //======== Feedback and Reports==========
