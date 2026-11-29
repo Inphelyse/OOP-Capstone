@@ -1,0 +1,5 @@
+Nico Carato|Pictures/shoes1.jpg|Shoes|Nico|67.0
+Nico Carato|Pictures/shoes2.jpg|Plate|Tamaki|68.0
+Nico Carato|Pictures/shoes3.jpg|Crayons|Catalo|69.0
+Nico Carato|Pictures/shoes2.jpg|Plate|Tamaki|68.0
+Nico Carato|Pictures/shoes2.jpg|Plate|Tamaki|68.0
