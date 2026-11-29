@@ -155,30 +155,68 @@ public class SellerForm extends JFrame {
 
 
     private void generatetable(String username){
+            totalPending = 0;
 
+            try (BufferedReader br = new BufferedReader(new FileReader("Items/orderedItems.txt"))) {
+                String[] columns = {
+                        "Order ID", "Customer Name", "Location", "Product", "Price", "Quantity", "Status"
+                };
 
-        try(BufferedReader br = new BufferedReader(new FileReader("Items/orderedItems.txt"))){
-            String[] columns = {"Order ID", "Customer Name", "Location", "Product", "Price", "Quantity", "Status"
-            };
+                DefaultTableModel model = new DefaultTableModel(columns, 0);
+                orderTable.setModel(model);
+                String line = null;
 
-            DefaultTableModel model = new DefaultTableModel(columns, 0);
-            orderTable.setModel(model);
-            String line = null;
-            while((line = br.readLine()) != null) {
-                String[] orderInfo = line.split("\\|", -1);
-                if (orderInfo[3].equalsIgnoreCase(username)) {
-                    if (orderInfo[8].equalsIgnoreCase("Pending")) {
-                        totalPending++;
+                while ((line = br.readLine()) != null) {
+                    String[] orderInfo = line.split("\\|", -1);
+
+                    if (orderInfo.length < 9) {
+                        continue;
                     }
-                    model.addRow(new Object[]{orderInfo[0], orderInfo[1], orderInfo[2], orderInfo[4], orderInfo[6], orderInfo[7], orderInfo[8]});
+
+                    String sellerName = getSellerForProduct(orderInfo[5]);
+
+                    if (sellerName != null && sellerName.equalsIgnoreCase(orderInfo[3].trim())) {
+                        if (orderInfo[8].equalsIgnoreCase("Pending")) {
+                            totalPending++;
+                        }
+                        model.addRow(new Object[]{orderInfo[0], orderInfo[1], orderInfo[2], orderInfo[4], orderInfo[6], orderInfo[7], orderInfo[8]});
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println("No customers Info!");
+            }
+
+
+    }
+
+
+
+    private String getSellerForProduct(String productName) {
+
+        try (BufferedReader itemBr = new BufferedReader(
+                new FileReader("Items/Items.txt"))) {
+
+            String itemLine;
+
+            while ((itemLine = itemBr.readLine()) != null) {
+
+                String[] itemInfo = itemLine.split("\\|", -1);
+
+                if (itemInfo.length >= 3 &&
+                        itemInfo[0].trim().equalsIgnoreCase(productName.trim())) {
+
+                    return itemInfo[2].trim();
                 }
             }
 
-        }catch(IOException e){
-            System.out.println("No customers Info!");
+        } catch (IOException e) {
+            e.printStackTrace();
         }
 
+        return null;
     }
+
+
 
     private void displayImage(java.io.File file) {
 
