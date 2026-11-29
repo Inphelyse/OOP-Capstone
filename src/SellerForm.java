@@ -2,6 +2,9 @@ import javax.swing.*;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.awt.*;
+import java.io.*;
+import javax.swing.table.DefaultTableModel;
+
 
 public class SellerForm extends JFrame {
     private JPanel SellerPnl;
@@ -66,6 +69,18 @@ public class SellerForm extends JFrame {
     private JTextField productNameSearch;
     private JTextField orderHistoryUsernameSearch;
     private JLabel outOfStackProduct;
+    private JLabel totalProductlbl;
+    private JLabel pendinglbl;
+    private JLabel completedlbl;
+    private JLabel totalEarninglbl;
+    private JTable orderTable;
+    private double totalEarnings;
+    private int totalOrders;
+    private int totalPending;
+    private int totalCompleted;
+    private int totalProduct;
+    private JButton clearButton;
+    private JButton btnProceedCheckout;
 
     public SellerForm(String username, String _accountType){
 
@@ -98,12 +113,19 @@ public class SellerForm extends JFrame {
 
         });
 
+        totalEarnings=0.00;
+        totalOrders= 0;
+        totalPending=0;
+        totalCompleted=0;
+        totalProduct=0;
 
+        generatetable();
 
         LogOutSeller.addActionListener(e->{
             BossStore.showLogInPanel();
             this.dispose();
         });
+        showPage("dashboard");
 
         dashboardButton.addActionListener(e->showPage("dashboard"));
         myProductButton.addActionListener(e->showPage("Myproducts"));
@@ -111,7 +133,11 @@ public class SellerForm extends JFrame {
         FeedbackBtn.addActionListener(e->showPage("feedback"));
         OrderHistoryBtn.addActionListener(e->showPage("OrderHistory"));
 
-        showPage("dashboard");
+        totalEarninglbl.setText(String.valueOf(String.format("%.2f", totalEarnings)));
+        totalProductlbl.setText(String.valueOf(totalProduct));
+        pendinglbl.setText(String.valueOf(totalPending));
+        completedlbl.setText(String.valueOf(totalCompleted));
+
 
         setContentPane(PnlMain);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -121,6 +147,36 @@ public class SellerForm extends JFrame {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
         date.setText(LocalDate.now().format(formatter));
 
+
+    }
+
+
+
+
+
+    private void generatetable(){
+
+
+        try(BufferedReader br = new BufferedReader(new FileReader("Items/orderedItems.txt"))){
+            String[] columns = {"Order ID", "Customer Name", "Location", "Seller", "Product", "Price", "Quantity", "Status"
+            };
+
+            DefaultTableModel model = new DefaultTableModel(columns, 0);
+            orderTable.setModel(model);
+            String line = null;
+            while((line = br.readLine()) != null) {
+                String[] orderInfo = line.split("\\|", -1);
+                if(orderInfo[8].equalsIgnoreCase("Pending")){
+                    totalPending++;
+                }
+                model.addRow(new Object[]{ orderInfo[0], orderInfo[1], orderInfo[2], orderInfo[3], orderInfo[4], orderInfo[6], orderInfo[7], orderInfo[8]});
+
+            }
+
+
+        }catch(IOException e){
+            System.out.println("No customers Info!");
+        }
 
     }
 
