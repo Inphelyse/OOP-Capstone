@@ -1,10 +1,6 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 
 
@@ -24,7 +20,6 @@ public class Admin extends JFrame {
     private JPanel DataPnl;
     private JPanel Summary_Report_Pnl;
     private JPanel Report_Details_Admin;
-    private JTable ReportsTbl;
     private JPanel SellersPnl;
     private JPanel CustomersPnl;
     private JPanel CouriersPnl;
@@ -38,7 +33,7 @@ public class Admin extends JFrame {
     private JPanel Band_DetailsPnl;
     private JPanel HistoryPnl;
     private JPanel ActiveLog_or_HistoryPnl;
-    private JTable HistoryTbl;
+    private JTable activityLogHistoryTbl;
     private JPanel ActionDetailsPnl;
     private JPanel pnlMain;
     private JTable customerAccountsTable;
@@ -54,8 +49,8 @@ public class Admin extends JFrame {
     private JScrollPane CouriersScroll;
     private JButton logOutAdmin;
     private JLabel showTotalPeople;
-    private JLabel CustomerDetailNameLbl;
-    private JLabel CustomerDetailsEmailLbl;
+    private JLabel SellerNameLbl;
+    private JLabel SellerPhoneLbl;
     private JLabel customerTotal;
     private JLabel sellerTotal;
     private JLabel courierTotal;
@@ -67,13 +62,68 @@ public class Admin extends JFrame {
     private JTable sellerAccountsTable;
     private JButton searchSellerAccountButton;
     private JButton searchCourierAccountButton;
+    private JLabel CustomerNameLbl;
+    private JLabel CustomerPhoneLbl;
+    private JLabel CustomerStatusLbl;
+    private JLabel CustomerPhoneValueLbl;
+    private JLabel CustomerAddressLbl;
+    private JLabel SellerPhoneValueLbl;
+    private JLabel SellerAddressLbl;
+    private JPanel SellerDetailsPnl;
+    private JLabel SellerStatusLbl;
+    private JPanel CourierDetailsPnl;
+    private JButton banCourierButton;
+    private JTextField allSearchSubmissionsReport;
+    private JButton allSearchSubmissionsReportButton;
+    private JTextField bannedSearchAccounts;
+    private JButton bannedSearchAccountsButton;
+    private JComboBox sortAccountTypes;
+    private JComboBox sortSubmittedBy;
+    private JComboBox sortStatusReport;
+    private JComboBox sortStatusCourierReports;
+    private JComboBox sortStatusCustomerReports;
+    private JComboBox sortStatusSellerrReports;
+    private JButton sellerBanButton;
+    private JTextArea banReasonDisplayInLogIn;
+    private JTextArea reviewNoteBan;
+    private JLabel accountName;
+    private JLabel accountRole;
+    private JLabel dateBanned;
+    private JTable currentCartCustomerTable;
+    private JLabel cartTotalCustomer;
+    private JButton unbanningAccount;
+    private JLabel accountUsernameRemovedAccount;
+    private JLabel dateRemovedAccount;
+    private JLabel accountTypeRemoved;
+    private JTextArea reasonForRemoving;
+    private JTable ReportsTbl;
+    private JTextField activityLogAccountSearch;
+    private JButton activityLogAccountSearchButton;
+    private JButton allSubmissionsButton;
+    private JButton reportSubmissionsButton;
+    private JButton feedSubmissionsButton;
+    private JButton customerBanButton;
+    private JTextArea internalNotes;
+    private JTextArea reportMessage_feedbackMessage;
+    private JButton removeAccountButton;
     private static final int COURIERS_PER_PAGE = 20;
+    private static final int CUSTOMER_PER_PAGE = 20;
+    private static final int SELLER_PER_PAGE = 20;
 
     // Each row is type|username|password|phone|address, same as Persons/courier.txt
     private final ArrayList<String[]> couriers = new ArrayList<>();
     private int courierPage = 0;
+    private final ArrayList<String[]> customer = new ArrayList<>();
+    private int customerPage = 0;
+    private final ArrayList<String[]> seller = new ArrayList<>();
+    private int sellerPage = 0;
+
+    // Admin name
+    private String adminUsername;
 
     public Admin(String username, String _accountType){
+        adminUsername = username;
+
         accountType.setText(username + " (" + _accountType + ")");
         greetUsername.setText("Hello, " + username);
 
@@ -90,24 +140,37 @@ public class Admin extends JFrame {
         CustomersBtn.addActionListener(d -> showPage("customers"));
         CouriersBtn.addActionListener(d -> showPage("couriers"));
         FeedbackBtn.addActionListener(d -> showPage("feedbacks"));
-        BansBtn.addActionListener(d->showPage("bans"));
-        HistoryBtn.addActionListener(d->showPage("history"));
-
-        CouriersScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        CouriersScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        CouriersScroll.getVerticalScrollBar().setUnitIncrement(courierAccountsTable.getRowHeight());
-        courierAccountsTable.setFillsViewportHeight(true);
-        courierAccountsTable.setPreferredScrollableViewportSize(new Dimension(480, courierAccountsTable.getRowHeight() * 8));
+        //
+        BansBtn.addActionListener(d -> {
+            loadBannedAccounts();
+            showPage("bans");
+        });
+        //
+        HistoryBtn.addActionListener(e -> {
+            loadActivityHistory();
+            showPage("history");
+        });
 
         courierAccountsTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showSelectedCourier();
             }
         });
+        customerAccountsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showSelectedCustomer();
+            }
+        });
+        sellerAccountsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showSelectedSeller();
+            }
+        });
+
 
         loadCouriers();
-//        loadCustomer();
-//        loadSeller();
+        loadCustomer();
+        loadSeller();
 
         setContentPane(pnlMain);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -116,15 +179,9 @@ public class Admin extends JFrame {
 
         generateTable();
 
+        CourierDetailsPnl.setVisible(false);
         CustomerDetailsPnl.setVisible(false);
-        customerAccountsTable.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                int row = customerAccountsTable.getSelectedRow();
-                String name = customerAccountsTable.getValueAt(row,1).toString();
-                CustomerDetailsPnl.setVisible(true);
-            }
-        });
+        SellerDetailsPnl.setVisible(false);
         
         logOutAdmin.addActionListener(d->{
             BossStore.showLogInPanel();
@@ -141,6 +198,87 @@ public class Admin extends JFrame {
         sellerTotal.setText("Seller: " + _sellerTotal);
         courierTotal.setText("Courier: " + _courierTotal);
         showTotalPeople.setText(String.valueOf(_totalPeople));
+
+        //==== For banning and banning an account=====//
+        unbanningAccount.addActionListener(e -> unbanSelectedAccount());
+
+        BannedTbl.getSelectionModel().addListSelectionListener(e -> {
+//            if (!e.getValueIsAdjusting()) {
+//                showSelectedBannedAccount();
+//            }
+            showSelectedBannedAccount();
+        });
+
+        banCourierButton.addActionListener(e -> {
+            int row = courierAccountsTable.getSelectedRow();
+            if (row < 0) {
+                JOptionPane.showMessageDialog(this, "Please select a courier first");
+                return;
+            }
+
+            System.out.println("Banning courier");
+
+            int index = courierAccountsTable.getSelectedRow();
+            // -1 indicates that the user did not selected a row or clicked any row
+            if (index != -1) {
+                banAccount("Courier", couriers.get(index));
+            }
+        });
+
+
+        sellerBanButton.addActionListener(e -> {
+            int row = sellerAccountsTable.getSelectedRow();
+            if (row < 0) {
+                JOptionPane.showMessageDialog(this, "Please select a seller first");
+                return;
+            }
+            System.out.println("Banning seller");
+
+            int index = sellerAccountsTable.getSelectedRow();
+            if (index != -1) {
+                banAccount("Seller", seller.get(index));
+            }
+        });
+
+        customerBanButton.addActionListener(e -> {
+            int row = customerAccountsTable.getSelectedRow();
+            if (row < 0) {
+                JOptionPane.showMessageDialog(this, "Please select a customer first");
+                return;
+            }
+            System.out.println("Banning customer");
+
+            int index = customerAccountsTable.getSelectedRow();
+            if (index != -1) {
+                banAccount("Customer", customer.get(index));
+            }
+        });
+        //==== ======================================//
+    }
+
+    // This is for Moderation History, where the admin can see the history when they banned, unbanned, and removed an account
+    // Activity Log Table
+    private void loadActivityHistory() {
+        String[] columns = {"Action", "Username", "Role", "Admin"};
+        DefaultTableModel model = new DefaultTableModel(columns, 0);
+
+        File file = new File("Persons/history.txt");
+
+        if (file.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    String[] parts = line.split("\\|", -1);
+                    if (parts.length == 4) {
+                        model.addRow(parts);
+                    }
+                }
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, e.getMessage());
+            }
+        }
+
+        activityLogHistoryTbl.setModel(model);
     }
 
     private void loadCouriers() {
@@ -164,7 +302,7 @@ public class Admin extends JFrame {
     }
 
     private void loadCustomer() {
-        couriers.clear();
+        customer.clear();
         File file = new File("Persons/customer.txt");
 
         if (file.exists()) {
@@ -175,7 +313,7 @@ public class Admin extends JFrame {
                     if (parts.length < 5) {
                         continue;
                     }
-                    couriers.add(parts);
+                    customer.add(parts);
                 }
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
@@ -184,7 +322,7 @@ public class Admin extends JFrame {
     }
 
     private void loadSeller() {
-        couriers.clear();
+        seller.clear();
         File file = new File("Persons/seller.txt");
 
         if (file.exists()) {
@@ -195,7 +333,7 @@ public class Admin extends JFrame {
                     if (parts.length < 5) {
                         continue;
                     }
-                    couriers.add(parts);
+                    seller.add(parts);
                 }
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
@@ -214,12 +352,58 @@ public class Admin extends JFrame {
             CourierAddressLbl.setText("");
             return;
         }
-
         String[] parts = couriers.get(index);
+        CourierDetailsPnl.setVisible(true);
+        CourierStatusLbl.setText(parts[0]);
         CourierNameLbl.setText(parts[1]);
         CourierPhoneLbl.setText(parts[3]);
         CourierPhoneValueLbl.setText(parts[3]);
         CourierAddressLbl.setText(parts[4]);
+    }
+
+    private void showSelectedCustomer() {
+        int row = customerAccountsTable.getSelectedRow();
+        int index = customerPage * CUSTOMER_PER_PAGE + row;
+
+        if (row < 0 || index >= customer.size()) {
+            CustomerStatusLbl.setText("");
+            CustomerNameLbl.setText("");
+            CustomerPhoneLbl.setText("");
+            CustomerPhoneValueLbl.setText("");
+            CustomerAddressLbl.setText("");
+            CustomerDetailsPnl.setVisible(false);
+            return;
+        }
+        String[] parts = customer.get(index);
+        CustomerDetailsPnl.setVisible(true);
+        CustomerStatusLbl.setText(parts[0]);
+        CustomerNameLbl.setText(parts[1]);
+        CustomerPhoneLbl.setText(parts[3]);
+        CustomerPhoneValueLbl.setText(parts[3]);
+        CustomerAddressLbl.setText(parts[4]);
+    }
+
+    private void showSelectedSeller() {
+        int row = sellerAccountsTable.getSelectedRow();
+        int index = sellerPage * SELLER_PER_PAGE + row;
+
+        if (row < 0 || index >= seller.size()) {
+            SellerStatusLbl.setText("");
+            SellerNameLbl.setText("");
+            SellerPhoneLbl.setText("");
+            SellerPhoneValueLbl.setText("");
+            SellerAddressLbl.setText("");
+            SellerDetailsPnl.setVisible(false);
+            return;
+        }
+
+        String[] parts = seller.get(index);
+        SellerDetailsPnl.setVisible(true);
+        SellerStatusLbl.setText(parts[0]);
+        SellerNameLbl.setText(parts[1]);
+        SellerPhoneLbl.setText(parts[3]);
+        SellerPhoneValueLbl.setText(parts[3]);
+        SellerAddressLbl.setText(parts[4]);
     }
 
     private void showPage(String page) {
@@ -236,66 +420,157 @@ public class Admin extends JFrame {
         HistoryPnl.setVisible(page.equals("history"));
     }
 
-    private void generateTable(){
-        try(BufferedReader br = new BufferedReader(new FileReader("Persons/customer.txt"))){
-            String[] columns = {"Role", "Name", "Username", "Number", "Location"};
-            DefaultTableModel model = new DefaultTableModel(columns, 0) {
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    return false;
-                }
-            };
-            customerAccountsTable.setModel(model);
-            String line;
-            while((line = br.readLine()) != null){
-                String[] customerInfo = line.split("\\|");
-                if (customerInfo.length < 5) {
-                    continue;
-                }
-                model.addRow(new String[]{customerInfo[0], customerInfo[1], customerInfo[2], customerInfo[3], customerInfo[4]});
-            }
-        }catch(IOException e){
-            System.out.println("No customers Info!");
+    // This refresh accounts. Very helpful function when you ban and unban an account
+    // because it will refresh your table every time you ban and unban an account
+    private void refreshAccounts() {
+        try {
+            System.out.println("refreshed");
+            couriers.clear();
+            couriers.addAll(Files.readAccounts("courier"));
+
+            customer.clear();
+            customer.addAll(Files.readAccounts("customer"));
+
+            seller.clear();
+            seller.addAll(Files.readAccounts("seller"));
+
+            //
+            generateTable();
+            loadBannedAccounts();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
         }
-
-        try(BufferedReader br = new BufferedReader(new FileReader("Persons/seller.txt"))){
-            String[] columns = {"Role", "Name", "Username", "Number", "Location"};
-            DefaultTableModel model = new DefaultTableModel(columns, 0);
-            sellerAccountsTable.setModel(model);
-            String line;
-            while((line = br.readLine()) != null){
-                String[] sellerInfo = line.split("\\|");
-                if (sellerInfo.length < 5) {
-                    continue;
-                }
-                model.addRow(new String[]{sellerInfo[0], sellerInfo[1], sellerInfo[2], sellerInfo[3], sellerInfo[4]});
-            }
-        }catch(IOException e){
-            System.out.println("No customers Info!");
-        }
-
-        try(BufferedReader br = new BufferedReader(new FileReader("Persons/courier.txt"))){
-            String[] columns = {"Role", "Name", "Username", "Number", "Location"};
-            DefaultTableModel model = new DefaultTableModel(columns, 0);
-            courierAccountsTable.setModel(model);
-            String line;
-            while((line = br.readLine()) != null){
-                String[] courierInfo = line.split("\\|");
-
-                if (courierInfo.length < 5) {
-                    continue;
-                }
-
-                model.addRow(new String[]{courierInfo[0], courierInfo[1], courierInfo[2], courierInfo[3], courierInfo[4]});
-            }
-        }catch(IOException e){
-            System.out.println("No customers Info!");
-        }
-
     }
 
 
+    //==========Banning and unbanning funxtions============//
 
+    // Generating Tables for Customer, Seller, and Courier ()
+    private void generateTable() {
+        String[] columns = {"Role", "Name", "Password", "Number", "Location"};
+        System.out.println("generate");
+
+        DefaultTableModel customerModel = new DefaultTableModel(columns, 0);
+        DefaultTableModel sellerModel = new DefaultTableModel(columns, 0);
+        DefaultTableModel courierModel = new DefaultTableModel(columns, 0);
+
+        // This
+        for (int i = 0; i < customer.size(); i++) {
+            customerModel.addRow(customer.get(i));
+        }
+        for (int i = 0; i < seller.size(); i++) {
+            sellerModel.addRow(seller.get(i));
+        }
+        for (int i = 0; i < couriers.size(); i++) {
+            courierModel.addRow(couriers.get(i));
+        }
+
+        customerAccountsTable.setModel(customerModel);
+        sellerAccountsTable.setModel(sellerModel);
+        courierAccountsTable.setModel(courierModel);
+    }
+
+
+    private ArrayList<String[]> bannedAccounts = new ArrayList<>();
+    // For loading the banned accounts in the Table
+    private void loadBannedAccounts() {
+        try {
+            bannedAccounts = Files.readAccounts("banned");
+
+            DefaultTableModel model = new DefaultTableModel(
+                    new String[]{"Name", "Role"}, 0);
+
+            for (int i = 0; i < bannedAccounts.size(); i++) {
+                String[] parts = bannedAccounts.get(i);
+                model.addRow(new Object[]{parts[1], parts[0]});
+            }
+
+            BannedTbl.setModel(model);
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+
+    // Feature in Ban Table when clicking a banned account
+    private void showSelectedBannedAccount() {
+        int row = BannedTbl.getSelectedRow();
+
+        if (row < 0 || row >= bannedAccounts.size()) {
+            return;
+        }
+
+        String[] account = bannedAccounts.get(row);
+
+        accountName.setText(account[1]);
+        accountRole.setText(account[0]);
+
+        if (account.length >= 6) {
+            banReasonDisplayInLogIn.setText(account[5]);
+        }
+    }
+
+
+    // Unbanning an account. Removing the account from the banned.txt and updating the table at the same time
+    private void unbanSelectedAccount() {
+        int row = BannedTbl.getSelectedRow();
+
+        if (row < 0 || row >= bannedAccounts.size()) {
+            JOptionPane.showMessageDialog(this, "Please select an account first");
+            return;
+        }
+
+        String[] account = bannedAccounts.get(row);
+
+        try {
+            System.out.println("unbanning acc");
+
+            Files.unbanAccount(account[0], account[1]);
+
+            // This is for saving the action (unbanning) to the history
+            Files.saveHistory("Unbanned", account[1], account[0], adminUsername);
+
+            refreshAccounts();
+
+            accountName.setText("");
+            accountRole.setText("");
+            banReasonDisplayInLogIn.setText("");
+
+            JOptionPane.showMessageDialog(this, "Account successfully unbanned!");
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+
+    // Banning an account and giving the reason why it was banned
+    private void banAccount(String role, String[] account) {
+        String reason = JOptionPane.showInputDialog(this, "Reason for ban:");
+
+        if (reason == null || reason.trim().isEmpty()) {
+            return;
+        }
+
+        try {
+            System.out.println("Banning acc");
+            Files.banAccount(role, account, reason);
+
+            // This is for saving the action (banning) to the history
+            Files.saveHistory("Banned", account[1], account[0], adminUsername);
+
+            refreshAccounts();
+
+            CustomerDetailsPnl.setVisible(false);
+            SellerDetailsPnl.setVisible(false);
+            CourierDetailsPnl.setVisible(false);
+
+            JOptionPane.showMessageDialog(this, "Account successfully banned!");
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
 
 
 }

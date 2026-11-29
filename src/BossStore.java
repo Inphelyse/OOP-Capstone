@@ -1,9 +1,7 @@
 import javax.swing.*;
-import java.io.File;
+import java.io.*;
 import java.util.ArrayList;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.util.Scanner;
 
 public class BossStore extends JFrame{
     public static int size = 0;
@@ -25,24 +23,9 @@ public class BossStore extends JFrame{
     private JTextField signUpAddressField;
     private JButton backToLogInButton;
     private JRadioButton courierRadioButton;
-//    private JPanel AdminPnl;
-//    private JPanel Summary_Report_Pnl;
-//    private JPanel Report_Details_Admin;
-//    private JButton HomeBtn;
-//    private JButton SellersButton;
-//    private JPanel SellersPnl;
-//    private JPanel CustomersPnl;
-//    private JPanel CouriersPnl;
-//    private JButton CustomersBtn;
-//    private JButton CouriersBtn;
-//    private JButton FeedbackBtn;
-//    private JButton BansBtn;
-//    private JButton HistoryBtn;
-//    private JPanel FeedbackPnl;
-//    private JPanel BansPnl;
-//    private JPanel HistoryPnl;
 
     public BossStore(){
+        Files.defaultAccount();
         // Either seller or a customer (only choose one)
         ButtonGroup bg = new ButtonGroup();
         bg.add(customerRadioButton);
@@ -51,7 +34,6 @@ public class BossStore extends JFrame{
 
         customerRadioButton.setSelected(true);
 
-        Files.defaultAccount();
 
         signUpPanel.setVisible(false);
 
@@ -88,17 +70,21 @@ public class BossStore extends JFrame{
         //       boolean flagUsername = false;
         //       String account = null;
 
+
+
         // Checks if password or username is empty
         if (username.isEmpty() || password.isEmpty()) {
             JOptionPane.showMessageDialog(logInPanel, "Please enter username and password");
             return;
         }
 
+
         // It checks if the username do exists
         if (account == null) {
             JOptionPane.showMessageDialog(logInPanel, "Username does not exist");
             logInUsernameField.setText("");
             logInPasswordField.setText("");
+
             return;
         }
 
@@ -111,6 +97,24 @@ public class BossStore extends JFrame{
         }
 
 
+        try {
+            Scanner read = new Scanner(new File("Persons/banned.txt"));
+            while (read.hasNextLine()) {
+                String line = read.nextLine();
+                String[] row = line.split("\\|");
+
+                if (row.length >= 5 && row[1].equals(username)) {
+                    System.out.println("User banned");
+                    JOptionPane.showMessageDialog(this, "User banned");
+                    read.close();
+                    return;
+                }
+            }
+            read.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found ");
+        }
+
         switch (type) {
             case "Admin" -> new Admin(account[1], type).setVisible(true);
             case "Seller" -> new SellerForm(account[1], type).setVisible(true);
@@ -121,7 +125,6 @@ public class BossStore extends JFrame{
                 logInUsernameField.setText("");
                 logInPasswordField.setText("");
                 return;
-//            new CustomerForm().setVisible(true);
             }
         }
         this.dispose();
@@ -149,6 +152,8 @@ public class BossStore extends JFrame{
             JOptionPane.showMessageDialog(logInPanel, "Please enter a username");
         } else if(Files.findAccount(username) != null) {
             JOptionPane.showMessageDialog(logInPanel, "Username already exist");
+        } else if(Files.findPhoneNum(Integer.parseInt(phoneNumString))) {
+            JOptionPane.showMessageDialog(logInPanel, "Phone number already taken");
         } else if (phoneNumString.isEmpty()) {
             JOptionPane.showMessageDialog(logInPanel, "Please enter phone number");
         } else if (phoneNumString.length() < 7 || phoneNumString.length() > 15 || !flagPhone) {
@@ -194,22 +199,6 @@ public class BossStore extends JFrame{
         app.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         app.setVisible(true);
     }
-
-//    private void showPage(String page) {
-//        // Home part
-//
-//        boolean home = page.equals("home");
-//        Summary_Report_Pnl.setVisible(home);
-//        Report_Details_Admin.setVisible(home);
-//
-//        // Other pages
-//        SellersPnl.setVisible(page.equals("sellers"));
-//        CustomersPnl.setVisible(page.equals("customers"));
-//        CouriersPnl.setVisible(page.equals("couriers"));
-//        FeedbackPnl.setVisible(page.equals("feedbacks"));
-//        BansPnl.setVisible(page.equals("bans"));
-//        HistoryPnl.setVisible(page.equals("history"));
-//    }
 
     public void clearFields() {
         signUpUsernameField.setText("");
