@@ -132,7 +132,7 @@ public class Files {
         return null;
     }
 
-    static boolean findPhoneNum(int phoneNum) {
+    static boolean findPhoneNum(String phoneNum) {
         String[] fileLocation = {"Persons/admin.txt", "Persons/seller.txt", "Persons/customer.txt", "Persons/courier.txt", "Persons/banned.txt"};
 
         for (int i = 0; i < fileLocation.length; i++) {
@@ -143,9 +143,7 @@ public class Files {
                     String line = read.nextLine();
                     String[] row = line.split("\\|");
 
-                    int flagPhone = Integer.parseInt(row[3]);
-
-                    if(flagPhone == phoneNum) {
+                    if (row.length >= 4 && row[3].trim().equals(phoneNum)) {
                         read.close();
                         return true;
                     }
