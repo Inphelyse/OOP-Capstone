@@ -85,6 +85,7 @@ public class Admin extends JFrame {
     private JComboBox sortStatusSellerrReports;
     private JButton sellerBanButton;
     private JTextArea banReasonDisplayInLogIn;
+    private JTextArea reviewNoteBan;
     private JLabel accountName;
     private JLabel accountRole;
     private JLabel dateBanned;
@@ -94,7 +95,7 @@ public class Admin extends JFrame {
     private JLabel accountUsernameRemovedAccount;
     private JLabel dateRemovedAccount;
     private JLabel accountTypeRemoved;
-    private JTextArea reasonForRemovingOrBanning;
+    private JTextArea reasonForRemoving;
     private JTable ReportsTbl;
     private JTextField activityLogAccountSearch;
     private JButton activityLogAccountSearchButton;
@@ -106,7 +107,6 @@ public class Admin extends JFrame {
     private JTextArea reportMessage_feedbackMessage;
     private JButton removeAccountButton;
     private JLabel bannedAccountsTotal;
-    private JLabel statusOfTheAccount;
     private static final int COURIERS_PER_PAGE = 20;
     private static final int CUSTOMER_PER_PAGE = 20;
     private static final int SELLER_PER_PAGE = 20;
@@ -454,6 +454,18 @@ public class Admin extends JFrame {
             seller.addAll(Files.readAccounts("seller"));
 
             //
+            int _customerTotal = Files.customerTotal();
+            int _sellerTotal = Files.sellerTotal();
+            int _courierTotal = Files.courierTotal();
+            int _totalPeople = Files.totalPeople();
+            int _bannedAccountsTotal = Files.bannedAccountsTotal();
+
+            customerTotal.setText("Customer: " + _customerTotal);
+            sellerTotal.setText("Seller: " + _sellerTotal);
+            courierTotal.setText("Courier: " + _courierTotal);
+            showTotalPeople.setText(String.valueOf(_totalPeople));
+            bannedAccountsTotal.setText(String.valueOf(_bannedAccountsTotal));
+
             generateTable();
             loadBannedAccounts();
         } catch (IOException e) {
@@ -642,7 +654,7 @@ public class Admin extends JFrame {
         }
     }
 
-    // THis is for removing an account and giving it a reason why
+    // THis is for removing an account
     private void removeAccount(String role, String[] account) {
         String reason = JOptionPane.showInputDialog(this, "Reason for removing:");
 
