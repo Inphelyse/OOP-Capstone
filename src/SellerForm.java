@@ -119,7 +119,7 @@ public class SellerForm extends JFrame {
         totalCompleted=0;
         totalProduct=0;
 
-        generatetable();
+        generatetable(username);
 
         LogOutSeller.addActionListener(e->{
             BossStore.showLogInPanel();
@@ -154,11 +154,11 @@ public class SellerForm extends JFrame {
 
 
 
-    private void generatetable(){
+    private void generatetable(String username){
 
 
         try(BufferedReader br = new BufferedReader(new FileReader("Items/orderedItems.txt"))){
-            String[] columns = {"Order ID", "Customer Name", "Location", "Seller", "Product", "Price", "Quantity", "Status"
+            String[] columns = {"Order ID", "Customer Name", "Location", "Product", "Price", "Quantity", "Status"
             };
 
             DefaultTableModel model = new DefaultTableModel(columns, 0);
@@ -166,13 +166,13 @@ public class SellerForm extends JFrame {
             String line = null;
             while((line = br.readLine()) != null) {
                 String[] orderInfo = line.split("\\|", -1);
-                if(orderInfo[8].equalsIgnoreCase("Pending")){
-                    totalPending++;
+                if (orderInfo[3].equalsIgnoreCase(username)) {
+                    if (orderInfo[8].equalsIgnoreCase("Pending")) {
+                        totalPending++;
+                    }
+                    model.addRow(new Object[]{orderInfo[0], orderInfo[1], orderInfo[2], orderInfo[4], orderInfo[6], orderInfo[7], orderInfo[8]});
                 }
-                model.addRow(new Object[]{ orderInfo[0], orderInfo[1], orderInfo[2], orderInfo[3], orderInfo[4], orderInfo[6], orderInfo[7], orderInfo[8]});
-
             }
-
 
         }catch(IOException e){
             System.out.println("No customers Info!");
