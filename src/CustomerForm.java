@@ -676,7 +676,7 @@ public class CustomerForm extends JFrame {
                 File reportFile = new File(folder, "Feedbacks_Report.txt");
                 BufferedWriter bw = new BufferedWriter(new FileWriter(reportFile, true));
 
-                String line = type + "|"
+                String line = type + "|" + "Customer|"
                         + customer.getName() + "|"
                         + customer.getPhoneNum() + "|"
                         + category + "|"
