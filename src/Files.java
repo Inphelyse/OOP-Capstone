@@ -3,6 +3,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.io.*;
 import java.util.Scanner;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Files {
 
@@ -447,5 +449,84 @@ public class Files {
         }
 
         return false;
+    }
+
+    // ===For reading reports===
+    // Every row is type|role|name|phone|category|order|subject|details|attachment|status|date resolved
+   // The customer only saves the first 9 so the status and date resolved are added here
+    public static ArrayList<String[]> readReports() throws IOException {
+        System.out.println("Read reports");
+        ArrayList<String[]> reports = new ArrayList<>();
+        File file = new File("FeedBack and Reports/Feedbacks_Report.txt");
+
+        if (!file.exists()) {
+            return reports;
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split("\\|", -1);
+                if (parts.length < 9) {
+                    continue;
+                }
+
+                String[] report = new String[11];
+                for (int i = 0; i < 11; i++) {
+                    if (i < parts.length) {
+                        report[i] = parts[i];
+                    } else {
+                        report[i] = "";
+                    }
+                }
+//updatesa
+
+                reports.add(report);
+            }
+        }
+        return reports;
+    }
+
+    // Save all the reports again (it is used when the status changed like if it got resolved and sht)
+    // very helpful it is like the refresh function in the admin
+    public static void writeReports(ArrayList<String[]> reports) throws IOException {
+        System.out.println("Write");
+        File file = new File("FeedBack and Reports/Feedbacks_Report.txt");
+
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
+            for (int i = 0; i < reports.size(); i++) {
+                System.out.println("Write" + i);
+                bw.write(String.join("|", reports.get(i)));
+                bw.newLine();
+            }
+        }
+    }
+
+    // This reads the history.txt. Every row is action|username|role|admin|date and time
+    public static ArrayList<String[]> readHistory() throws IOException {
+        ArrayList<String[]> history = new ArrayList<>();
+        File file = new File("Persons/history.txt");
+
+        if (!file.exists()) {
+            return history;
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            System.out.println("Read12");
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split("\\|", -1);
+                // Old rows were saved without the date and time
+                if (parts.length == 4) {
+                    String[] oldRow = {parts[0], parts[1], parts[2], parts[3], "-"};
+                    history.add(oldRow);
+                } else if (parts.length == 5) {
+                    history.add(parts);
+                }
+            }
+        }
+
+        return history;
     }
 }

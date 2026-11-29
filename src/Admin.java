@@ -1,6 +1,7 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.io.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 
@@ -123,6 +124,13 @@ public class Admin extends JFrame {
     private JLabel accountGotWhat;
     private JLabel currentDate;
     private JComboBox reportAndFeedbackSortAccountType;
+    private JButton markResolvedButton;
+    private JButton viewFullHistoryButton;
+    private JLabel openReportsLbl;
+    private JLabel resolvedTodayLbl;
+    private JLabel reportStatusLbl;
+    private JLabel reportInfoLbl;
+    private JLabel reportSubjectLbl;
     private static final int COURIERS_PER_PAGE = 20;
     private static final int CUSTOMER_PER_PAGE = 20;
     private static final int SELLER_PER_PAGE = 20;
@@ -134,6 +142,14 @@ public class Admin extends JFrame {
     private int customerPage = 0;
     private final ArrayList<String[]> seller = new ArrayList<>();
     private int sellerPage = 0;
+
+    // All the reports and feedbacks in the file and the ones that are shown in the table
+    private ArrayList<String[]> allReports = new ArrayList<>();
+    private ArrayList<String[]> shownReports = new ArrayList<>();
+    // "All", "Report Issue" or "Feedback" depends on the button that was clicked
+    private String reportType = "All";
+    // The rows that are shown in the moderation history table
+    private ArrayList<String[]> historyList = new ArrayList<>();
 
     // Admin name
     private String adminUsername;
@@ -288,7 +304,91 @@ public class Admin extends JFrame {
             removeAccount(account[0], account);
         });
 
+        HomeBtn.addActionListener(e -> {
+            showAccountCounts();
+            loadUpdatedAct();
+            loadReports();
+        });
+
+        activityLogHistoryTbl.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showSelectedHistory();
+            }
+        });
+
+        //==Reports and feedbacks part
+
+
+        //updatesa
+
+        SubmissionsTbl.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showSelectedReport();
+            }
+        });
+        markResolvedButton.addActionListener(e -> markReportResolved());
+
+        // ==== First loading ====
+        showAccountCounts();
+        loadUpdatedAct();
+        loadReports();
+
         //==== ======================================//
+
+    }
+
+    // Show total accounts banned for each role
+    private void showAccountCounts() {
+        totalSellerAccount.setText(seller.size() + " accounts");
+        totalCustomerAccount.setText(customer.size() + " accounts");
+        totalCourierAccount.setText(couriers.size() + " accounts");
+
+        //Default data set to 0
+        int _customerBanned = 0;
+        int _sellerBanned = 0;
+        int _courierBanned = 0;
+
+        try {
+            ArrayList<String[]> banned = Files.readAccounts("banned");
+
+            for (int i = 0; i < banned.size(); i++) {
+                String role = banned.get(i)[0];
+
+                if (role.equalsIgnoreCase("Customer")) {
+                    _customerBanned++;
+                } else if (role.equalsIgnoreCase("Seller")) {
+                    _sellerBanned++;
+                } else if (role.equalsIgnoreCase("Courier")) {
+                    _courierBanned++;
+                }
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+
+        customerTotalBannedAccount.setText("Customer: " + _customerBanned);
+        sellerTotalBannedAccount.setText("Seller: " + _sellerBanned);
+        courierTotalBannedAccount.setText("Courier: " + _courierBanned);
+    }
+
+    // Recent Activity in Home page/dashboard
+    private void loadUpdatedAct() {
+        DefaultTableModel model = makeModel(new String[]{"Action", "Username", "Role", "Date and Time"});
+
+        try {
+            ArrayList<String[]> history = Files.readHistory();
+            int count = 0;
+
+            for (int i = history.size() - 1; i >= 0 && count < 5; i--) {
+                String[] parts = history.get(i);
+                model.addRow(new Object[]{parts[0], parts[1], parts[2], parts[4]});
+                count++;
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+
+        ReportsTbl.setModel(model);
     }
 
     // This is for Moderation History, where the admin can see the history when they banned, unbanned, and removed an account
@@ -694,5 +794,178 @@ public class Admin extends JFrame {
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
         }
+    }
+
+    // Action details when a row in the history table is clicked
+    private void showSelectedHistory() {
+        int row = activityLogHistoryTbl.getSelectedRow();
+
+        if (row < 0 || row >= historyList.size()) {
+            accountGotWhat.setText("");
+            accountUsernameRemovedAccount.setText("");
+            accountTypeRemoved.setText("");
+            reasonForRemoving.setText("");
+            return;
+        }
+
+        String[] parts = historyList.get(row);
+        accountGotWhat.setText("Account " + parts[0].toLowerCase());
+        accountUsernameRemovedAccount.setText(parts[1]);
+        accountTypeRemoved.setText(parts[2] + " account");
+
+        //accountT
+    }
+
+    //======== Feedback and Reports==========
+
+    //Very helpful
+    private DefaultTableModel makeModel(String[] columns) {
+        return new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    // Reads the file again then shows the table
+    private void loadReports() {
+        try {
+            allReports = Files.readReports();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+
+        showReports();
+        updateReportCounts();
+    }
+
+    // Shows the reports and feedbacks that match the search, status, role, and the type button
+    private void showReports() {
+        System.out.println("Showing reports");
+        DefaultTableModel model = makeModel(new String[]{"Type", "From", "Role", "Subject", "Category", "Status"});
+        shownReports.clear();
+
+        String text = allSearchSubmissionsReport.getText().trim().toLowerCase();
+        String status = sortStatusReport.getSelectedItem().toString();
+        String role = reportAndFeedbackSortAccountType.getSelectedItem().toString();
+
+        // Default data
+        int allSubs = 0;
+        int rprts = 0;
+        int feedbacks = 0;
+
+
+        // The newest submission is shown first
+        for (int i = allReports.size() - 1; i >= 0; i--) {
+            String[] report = allReports.get(i);
+            String words = (report[2] + " " + report[5] + " " + report[6] + " " + report[7]).toLowerCase();
+
+            if (!words.contains(text)) {
+                continue;
+            }
+            if (!status.equals("All statuses") && !report[9].equals(status)) {
+                continue;
+            }
+            if (!role.equals("All roles") && !report[1].equals(role)) {
+                continue;
+            }
+
+            // These are for the numbers in the 3 buttons
+            allSubs++;
+            if (report[0].equals("Report Issue")) {
+                rprts++;
+            } else {
+                feedbacks++;
+            }
+
+            if (!reportType.equals("All") && !report[0].equals(reportType)) {
+                continue;
+            }
+
+            shownReports.add(report);
+            model.addRow(new Object[]{report[0], report[2], report[1], report[6], report[4], report[9]});
+        }
+
+        SubmissionsTbl.setModel(model);
+        totalSubmissions.setText(shownReports.size() + " entries");
+        allSubmissionsButton.setText("All (" + allSubs + ")");
+        reportSubmissionsButton.setText("Reports (" + rprts + ")");
+        feedSubmissionsButton.setText("Feedback (" + feedbacks + ")");
+    }
+
+    // Details when a report or feedback is clicked
+    private void showSelectedReport() {
+        int row = SubmissionsTbl.getSelectedRow();
+
+        if (row < 0 || row >= shownReports.size()) {
+            reportStatusLbl.setText("");
+            reportInfoLbl.setText("");
+            reportSubjectLbl.setText("");
+            accountNameAndType.setText("");
+            accountPhoneNum.setText("");
+            reportMessage_feedbackMessage.setText("");
+            return;
+        }
+
+        String[] reports = shownReports.get(row);
+
+        //updatesa
+
+        reportStatusLbl.setText(reports[9]);
+        reportInfoLbl.setText(reports[0] + " - " + reports[4]);
+        reportSubjectLbl.setText(reports[6]);
+        accountNameAndType.setText(reports[2] + " - " + reports[1]);
+        accountPhoneNum.setText(reports[3]);
+        //updatesa
+    }
+
+    // Mark resolved button
+    private void markReportResolved() {
+        int row = SubmissionsTbl.getSelectedRow();
+        if (row < 0 || row >= shownReports.size()) {
+            JOptionPane.showMessageDialog(this, "Please select a report or feedback first");
+            return;
+        }
+
+        String[] rprt = shownReports.get(row);
+        if (rprt[9].equals("Resolved")) {
+            JOptionPane.showMessageDialog(this, "This is already resolved");
+            return;
+        }
+
+        rprt[9] = "Resolved";
+        rprt[10] = LocalDate.now().toString();
+
+        try {
+            System.out.println("Test mark");
+            Files.writeReports(allReports);
+            showReports();
+            updateReportCounts();
+            JOptionPane.showMessageDialog(this, "Marked as resolved!");
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    // Open reports and Resolved today in the Home page
+    private void updateReportCounts() {
+        int resolvedToday = 0;
+        String currentDate = LocalDate.now().toString();
+        int open = 0;
+
+        for (int i = 0; i < allReports.size(); i++) {
+            String[] rprts = allReports.get(i);
+
+            if (rprts[0].equals("Report Issue") && !rprts[9].equals("Resolved")) {
+                open++;
+            }
+            if (rprts[10].equals(currentDate)) {
+                resolvedToday++;
+            }
+        }
+
+        openReportsLbl.setText(String.valueOf(open));
+        resolvedTodayLbl.setText(String.valueOf(resolvedToday));
     }
 }
