@@ -850,7 +850,7 @@ public class CustomerForm extends JFrame {
             if (st.equalsIgnoreCase("Delivered")) {
                 progress = 100;
                 currentStatus = "Delivered";
-            } else if (st.equalsIgnoreCase("In transit") || st.equalsIgnoreCase("To be delivered")) {
+            } else if (st.equalsIgnoreCase("In transit") || st.equalsIgnoreCase("To be delivered") || st.equalsIgnoreCase("Shipping")) {
                 if (progress < 75) progress = 75;
                 currentStatus = "In transit";
             } else if (st.equalsIgnoreCase("To be grabbed")) {
