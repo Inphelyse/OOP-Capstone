@@ -79,6 +79,8 @@ public class SellerForm extends JFrame {
     private int totalPending;
     private int totalCompleted;
     private int totalProduct;
+    private JButton clearButton;
+    private JButton btnProceedCheckout;
 
     public SellerForm(String username, String _accountType){
 
