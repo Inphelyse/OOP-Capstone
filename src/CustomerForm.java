@@ -31,8 +31,6 @@ public class CustomerForm extends JFrame {
     private JPanel InsertItemsPnl;
     private JPanel TrackOrderPnl;
     private JProgressBar orderProgressBar;
-    private JButton btnTrackBackToShop;
-    private JButton btnContactSupport;
     private JPanel MyAccountPnl;
     private JButton btnEditProfile;
     private JButton btnEditAddress;
@@ -46,7 +44,6 @@ public class CustomerForm extends JFrame {
     private JTextField txtSubject;
     private JTextArea txtDetails;
     private JLabel lblCharCount;
-    private JButton btnAttach;
     private JButton btnSubmitReport;
     private JButton btnCancelReport;
 
@@ -113,18 +110,6 @@ public class CustomerForm extends JFrame {
             showPage("TrackOrder");
         });
 
-        btnTrackBackToShop.addActionListener(e -> {
-            setActiveButton(btnShop);
-            showPage("Shop");
-        });
-
-        btnContactSupport.addActionListener(e -> {
-            loadReportReplyInfo(customer);
-            if (!selectedOrderId.isEmpty()) {
-                txtRelatedOrder.setText("#" + selectedOrderId);
-            }
-            showPage("ReportFeedback");
-        });
 
         btnShop.addActionListener(e -> {
             setActiveButton(btnShop);
@@ -340,7 +325,7 @@ public class CustomerForm extends JFrame {
 
         // Edit / Add Shipping Address (1 Whole Form: Recipient Name + Address)
         btnEditAddress.addActionListener(e -> editAddressDialog(customer));
-        btnAddAddress.addActionListener(e -> editAddressDialog(customer));
+
 
         // Change Password (1 Whole Form: Current + New + Confirm Password, loops on mistake)
         btnChangePassword.addActionListener(e -> {
@@ -654,23 +639,6 @@ public class CustomerForm extends JFrame {
             }
         });
 
-        btnAttach.addActionListener(e -> {
-            try {
-                JFileChooser chooser = new JFileChooser();
-                int result = chooser.showOpenDialog(this);
-                if (result == JFileChooser.APPROVE_OPTION) {
-                    File selected = chooser.getSelectedFile();
-                    if (selected != null && selected.exists()) {
-                        attachedFileName = selected.getName();
-                        btnAttach.setText(attachedFileName);
-                    } else {
-                        JOptionPane.showMessageDialog(this, "Selected file does not exist.");
-                    }
-                }
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Could not open file chooser: " + ex.getMessage());
-            }
-        });
 
         btnSubmitReport.addActionListener(e -> {
             String subject = txtSubject.getText().trim();
@@ -727,7 +695,7 @@ public class CustomerForm extends JFrame {
                 txtDetails.setText(detailsPlaceholder);
                 lblCharCount.setText("0 / 1,000 characters");
                 attachedFileName = "None";
-                btnAttach.setText("Attach screenshot");
+
 
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Error saving report: " + ex.getMessage());
