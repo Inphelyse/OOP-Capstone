@@ -113,20 +113,19 @@ public class SellerForm extends JFrame {
 
         });
 
+        totalEarnings=0.00;
+        totalOrders= 0;
+        totalPending=0;
+        totalCompleted=0;
+        totalProduct=0;
 
-
-generatetable();
+        generatetable();
 
         LogOutSeller.addActionListener(e->{
             BossStore.showLogInPanel();
             this.dispose();
         });
         showPage("dashboard");
-        totalEarnings=0.00;
-        totalOrders= 0;
-        totalPending=0;
-        totalCompleted=0;
-        totalProduct=0;
 
         dashboardButton.addActionListener(e->showPage("dashboard"));
         myProductButton.addActionListener(e->showPage("Myproducts"));
@@ -150,16 +149,31 @@ generatetable();
 
 
     }
+
+
+
+
+
     private void generatetable(){
-        try(BufferedReader br = new BufferedReader(new FileReader("Persons/customer.txt"))){
-            String[] columns = {"Role", "Name", "Username", "Number", "Location"};
+
+
+        try(BufferedReader br = new BufferedReader(new FileReader("Items/orderedItems.txt"))){
+            String[] columns = {"Order ID", "Customer Name", "Location", "Seller", "Product", "Price", "Quantity", "Status"
+            };
+
             DefaultTableModel model = new DefaultTableModel(columns, 0);
             orderTable.setModel(model);
             String line = null;
-            while((line = br.readLine()) != null){
-                String[] customerInfo = line.split("\\|");
-                model.addRow(new String[]{customerInfo[0], customerInfo[1], customerInfo[2], customerInfo[3], customerInfo[4]});
+            while((line = br.readLine()) != null) {
+                String[] orderInfo = line.split("\\|", -1);
+                if(orderInfo[8].equalsIgnoreCase("Pending")){
+                    totalPending++;
+                }
+                model.addRow(new Object[]{ orderInfo[0], orderInfo[1], orderInfo[2], orderInfo[3], orderInfo[4], orderInfo[6], orderInfo[7], orderInfo[8]});
+
             }
+
+
         }catch(IOException e){
             System.out.println("No customers Info!");
         }
