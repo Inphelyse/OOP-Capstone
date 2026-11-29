@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 
+
 public class Admin extends JFrame {
     private JPanel AdminPnl;
     private JPanel HeaderPnl;
@@ -40,9 +41,9 @@ public class Admin extends JFrame {
     private JTable HistoryTbl;
     private JPanel ActionDetailsPnl;
     private JPanel pnlMain;
-    private JTable customerInfoTbl;
+    private JTable customerAccountsTable;
     private JPanel CustomerDetailsPnl;
-    private JTable CouriersTbl;
+    private JTable courierAccountsTable;
     private JLabel CourierCountLbl;
     private JLabel CourierRangeLbl;
     private JLabel CourierStatusLbl;
@@ -51,9 +52,6 @@ public class Admin extends JFrame {
     private JLabel CourierPhoneValueLbl;
     private JLabel CourierAddressLbl;
     private JScrollPane CouriersScroll;
-    private JButton CourierPrevBtn;
-    private JButton CourierPageBtn;
-    private JButton CourierNextBtn;
     private JButton logOutAdmin;
     private JLabel showTotalPeople;
     private JLabel CustomerDetailNameLbl;
@@ -63,7 +61,12 @@ public class Admin extends JFrame {
     private JLabel courierTotal;
     private JLabel accountType;
     private JLabel greetUsername;
-
+    private JTextField searchSellerAccount;
+    private JTextField searchCustomerAccount;
+    private JTextField searchCourierAccount;
+    private JTable sellerAccountsTable;
+    private JButton searchSellerAccountButton;
+    private JButton searchCourierAccountButton;
     private static final int COURIERS_PER_PAGE = 20;
 
     // Each row is type|username|password|phone|address, same as Persons/courier.txt
@@ -92,47 +95,37 @@ public class Admin extends JFrame {
 
         CouriersScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         CouriersScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        CouriersScroll.getVerticalScrollBar().setUnitIncrement(CouriersTbl.getRowHeight());
-        CouriersTbl.setFillsViewportHeight(true);
-        CouriersTbl.setPreferredScrollableViewportSize(new Dimension(480, CouriersTbl.getRowHeight() * 8));
+        CouriersScroll.getVerticalScrollBar().setUnitIncrement(courierAccountsTable.getRowHeight());
+        courierAccountsTable.setFillsViewportHeight(true);
+        courierAccountsTable.setPreferredScrollableViewportSize(new Dimension(480, courierAccountsTable.getRowHeight() * 8));
 
-
-
-        CouriersTbl.getSelectionModel().addListSelectionListener(e -> {
+        courierAccountsTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showSelectedCourier();
             }
         });
-        CourierPrevBtn.addActionListener(e -> {
-            if (courierPage > 0) {
-                courierPage--;
-                showCourierPage();
-            }
-        });
-        CourierNextBtn.addActionListener(e -> {
-            if (courierPage < pageCount() - 1) {
-                courierPage++;
-                showCourierPage();
-            }
-        });
+
         loadCouriers();
+//        loadCustomer();
+//        loadSeller();
 
         setContentPane(pnlMain);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        generateTableCustomer();
+        generateTable();
 
-
-        customerInfoTbl.addMouseListener(new java.awt.event.MouseAdapter() {
+        CustomerDetailsPnl.setVisible(false);
+        customerAccountsTable.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                int row = customerInfoTbl.getSelectedRow();
-                String name = customerInfoTbl.getValueAt(row,1).toString();
+                int row = customerAccountsTable.getSelectedRow();
+                String name = customerAccountsTable.getValueAt(row,1).toString();
                 CustomerDetailsPnl.setVisible(true);
             }
         });
+        
         logOutAdmin.addActionListener(d->{
             BossStore.showLogInPanel();
             this.dispose();
@@ -144,10 +137,10 @@ public class Admin extends JFrame {
         int _courierTotal = Files.courierTotal();
         int _totalPeople = Files.totalPeople();
 
-        customerTotal.setText("Customer: " + String.valueOf(_customerTotal));
-        sellerTotal.setText("Seller: " + String.valueOf(_sellerTotal));
-        courierTotal.setText("Courier: " + String.valueOf(_courierTotal));
-        showTotalPeople.setText(String.valueOf(_totalPeople + 1));
+        customerTotal.setText("Customer: " + _customerTotal);
+        sellerTotal.setText("Seller: " + _sellerTotal);
+        courierTotal.setText("Courier: " + _courierTotal);
+        showTotalPeople.setText(String.valueOf(_totalPeople));
     }
 
     private void loadCouriers() {
@@ -168,63 +161,50 @@ public class Admin extends JFrame {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
         }
-
-        courierPage = 0;
-        showCourierPage();
     }
 
-    private int pageCount() {
-        if (couriers.isEmpty()) {
-            return 1;
-        }
-        return (couriers.size() + COURIERS_PER_PAGE - 1) / COURIERS_PER_PAGE;
-    }
+    private void loadCustomer() {
+        couriers.clear();
+        File file = new File("Persons/customer.txt");
 
-    private void showCourierPage() {
-        int count = couriers.size();
-        int pages = pageCount();
-        if (courierPage >= pages) {
-            courierPage = pages - 1;
-        }
-        if (courierPage < 0) {
-            courierPage = 0;
-        }
-
-        int start = courierPage * COURIERS_PER_PAGE;
-        int end = Math.min(start + COURIERS_PER_PAGE, count);
-
-        DefaultTableModel model = new DefaultTableModel(new String[]{"Username", "Phone", "Address"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
+        if (file.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    String[] parts = line.split("\\|");
+                    if (parts.length < 5) {
+                        continue;
+                    }
+                    couriers.add(parts);
+                }
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
-        };
-        for (int i = start; i < end; i++) {
-            String[] parts = couriers.get(i);
-            model.addRow(new Object[]{parts[1], parts[3], parts[4]});
         }
+    }
 
-        CouriersTbl.setModel(model);
-        CouriersTbl.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        CouriersTbl.setRowHeight(44);
+    private void loadSeller() {
+        couriers.clear();
+        File file = new File("Persons/seller.txt");
 
-        CourierCountLbl.setText(count + (count == 1 ? " account" : " accounts"));
-        CourierPageBtn.setText(String.valueOf(courierPage + 1));
-        CourierPrevBtn.setEnabled(courierPage > 0);
-        CourierNextBtn.setEnabled(courierPage < pages - 1);
-
-        if (count == 0) {
-            CourierRangeLbl.setText("Showing 0 accounts");
-            showSelectedCourier();
-        } else {
-            CourierRangeLbl.setText("Showing " + (start + 1) + "-" + end + " of " + count + " accounts");
-            CouriersTbl.setRowSelectionInterval(0, 0);
-            CouriersTbl.scrollRectToVisible(CouriersTbl.getCellRect(0, 0, true));
+        if (file.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    String[] parts = line.split("\\|");
+                    if (parts.length < 5) {
+                        continue;
+                    }
+                    couriers.add(parts);
+                }
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
         }
     }
 
     private void showSelectedCourier() {
-        int row = CouriersTbl.getSelectedRow();
+        int row = courierAccountsTable.getSelectedRow();
         int index = courierPage * COURIERS_PER_PAGE + row;
         if (row < 0 || index >= couriers.size()) {
             CourierStatusLbl.setText("");
@@ -256,20 +236,66 @@ public class Admin extends JFrame {
         HistoryPnl.setVisible(page.equals("history"));
     }
 
-    private void generateTableCustomer(){
+    private void generateTable(){
         try(BufferedReader br = new BufferedReader(new FileReader("Persons/customer.txt"))){
             String[] columns = {"Role", "Name", "Username", "Number", "Location"};
-            DefaultTableModel model = new DefaultTableModel(columns, 0);
-            customerInfoTbl.setModel(model);
-            String line = null;
+            DefaultTableModel model = new DefaultTableModel(columns, 0) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    return false;
+                }
+            };
+            customerAccountsTable.setModel(model);
+            String line;
             while((line = br.readLine()) != null){
                 String[] customerInfo = line.split("\\|");
+                if (customerInfo.length < 5) {
+                    continue;
+                }
                 model.addRow(new String[]{customerInfo[0], customerInfo[1], customerInfo[2], customerInfo[3], customerInfo[4]});
             }
         }catch(IOException e){
             System.out.println("No customers Info!");
         }
 
+        try(BufferedReader br = new BufferedReader(new FileReader("Persons/seller.txt"))){
+            String[] columns = {"Role", "Name", "Username", "Number", "Location"};
+            DefaultTableModel model = new DefaultTableModel(columns, 0);
+            sellerAccountsTable.setModel(model);
+            String line;
+            while((line = br.readLine()) != null){
+                String[] sellerInfo = line.split("\\|");
+                if (sellerInfo.length < 5) {
+                    continue;
+                }
+                model.addRow(new String[]{sellerInfo[0], sellerInfo[1], sellerInfo[2], sellerInfo[3], sellerInfo[4]});
+            }
+        }catch(IOException e){
+            System.out.println("No customers Info!");
+        }
+
+        try(BufferedReader br = new BufferedReader(new FileReader("Persons/courier.txt"))){
+            String[] columns = {"Role", "Name", "Username", "Number", "Location"};
+            DefaultTableModel model = new DefaultTableModel(columns, 0);
+            courierAccountsTable.setModel(model);
+            String line;
+            while((line = br.readLine()) != null){
+                String[] courierInfo = line.split("\\|");
+
+                if (courierInfo.length < 5) {
+                    continue;
+                }
+
+                model.addRow(new String[]{courierInfo[0], courierInfo[1], courierInfo[2], courierInfo[3], courierInfo[4]});
+            }
+        }catch(IOException e){
+            System.out.println("No customers Info!");
+        }
+
     }
+
+
+
+
 
 }

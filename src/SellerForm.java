@@ -1,9 +1,10 @@
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.awt.*;
 import java.io.*;
+import javax.swing.table.DefaultTableModel;
+
 
 public class SellerForm extends JFrame {
     private JPanel SellerPnl;
@@ -22,9 +23,10 @@ public class SellerForm extends JFrame {
     private JPanel AddProductPnl;
     private JPanel productInfo;
     private JTextField ProductName;
+    private JTextField size;
     private JButton uploadProductImageButton;
     private JButton saveProductButton;
-    private JButton clearButton;
+    private JButton clearAllFieldButton;
     private JPanel OrderHistory;
     private JTable table1;
     private JButton myProductButton;
@@ -40,6 +42,33 @@ public class SellerForm extends JFrame {
     private JLabel greetUsername;
     private JPanel ProductDetails;
     private JTextField quantityfield;
+    private JButton showAllProducts;
+    private JButton showAvailableProducts;
+    private JButton showOutOfStockProducts;
+    private JTable productsTable;
+    private JLabel totalProducts;
+    private JLabel pedingProducts;
+    private JLabel completedProducts;
+    private JLabel totalEarning;
+    private JButton orderHistoryUsernameSearchButton;
+    private JButton productNameSearchButton;
+    private JTextField reportFeedbackSearch;
+    private JLabel usernameAccountType;
+    private JLabel reasonForReport;
+    private JButton reportFeedbackSearchButton;
+    private JButton orderHistorySearchButton;
+    private JTextField orderHistorySearch;
+    private JTextField stackQuantity;
+    private JTextField price;
+    private JTextField brandName;
+    private JTextField descriptionLabel;
+    private JButton addStock;
+    private JLabel usernameAccountTypeMyProducts;
+    private JLabel allProductsMyProducts;
+    private JLabel availableProducts;
+    private JTextField productNameSearch;
+    private JTextField orderHistoryUsernameSearch;
+    private JLabel outOfStackProduct;
     private JLabel totalProductlbl;
     private JLabel pendinglbl;
     private JLabel completedlbl;
@@ -50,9 +79,6 @@ public class SellerForm extends JFrame {
     private int totalPending;
     private int totalCompleted;
     private int totalProduct;
-
-
-
 
     public SellerForm(String username, String _accountType){
 
