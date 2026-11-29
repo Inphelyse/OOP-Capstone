@@ -1,3 +1,0 @@
-Customer|Nico Carato1|joke123|09991112233|Cebu City
-Customer|Nico Carato2|11112222|09991112233|Cebu City
-Customer|Nico Carato3|11112222|09991112233|Cebu City

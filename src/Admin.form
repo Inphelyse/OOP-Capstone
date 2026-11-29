@@ -482,14 +482,14 @@
                               <text value="Banned accounts"/>
                             </properties>
                           </component>
-                          <component id="9fd89" class="javax.swing.JLabel">
+                          <component id="9fd89" class="javax.swing.JLabel" binding="bannedAccountsTotal">
                             <constraints>
                               <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                             </constraints>
                             <properties>
                               <font name="Segoe UI" size="28" style="1"/>
                               <foreground color="-1"/>
-                              <text value="69"/>
+                              <text value="0"/>
                             </properties>
                           </component>
                           <component id="b98a0" class="javax.swing.JLabel">
@@ -2173,7 +2173,7 @@
                                   <foreground color="-14800310"/>
                                   <lineWrap value="true"/>
                                   <margin top="6" left="8" bottom="6" right="8"/>
-                                  <text value="Hi admin, my payment for order #2084 was deducted, but the order still shows unpaid. Could you please check this? Thank you."/>
+                                  <text value=""/>
                                   <wrapStyleWord value="true"/>
                                 </properties>
                               </component>
@@ -2515,7 +2515,7 @@
                           </grid>
                         </children>
                       </grid>
-                      <grid id="558a5" binding="Band_DetailsPnl" layout-manager="GridLayoutManager" row-count="14" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="8">
+                      <grid id="558a5" binding="Band_DetailsPnl" layout-manager="GridLayoutManager" row-count="12" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="8">
                         <margin top="16" left="18" bottom="16" right="18"/>
                         <constraints>
                           <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="7" hsize-policy="0" anchor="0" fill="3" indent="0" use-parent-layout="false">
@@ -2693,43 +2693,7 @@
                                   <foreground color="-14800310"/>
                                   <lineWrap value="true"/>
                                   <margin top="6" left="8" bottom="6" right="8"/>
-                                  <text value="Repeated misleading product listings. The seller continued to post inaccurate item descriptions after two warnings."/>
-                                  <wrapStyleWord value="true"/>
-                                </properties>
-                              </component>
-                            </children>
-                          </scrollpane>
-                          <component id="934d2" class="javax.swing.JLabel">
-                            <constraints>
-                              <grid row="8" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-                            </constraints>
-                            <properties>
-                              <font name="Segoe UI" size="13" style="1"/>
-                              <foreground color="-1"/>
-                              <text value="Review note"/>
-                            </properties>
-                          </component>
-                          <scrollpane id="b5551">
-                            <constraints>
-                              <grid row="9" column="0" row-span="1" col-span="3" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                                <preferred-size width="-1" height="80"/>
-                              </grid>
-                            </constraints>
-                            <properties/>
-                            <border type="line">
-                              <color color="-12957072"/>
-                            </border>
-                            <children>
-                              <component id="c2d4e" class="javax.swing.JTextArea" binding="reviewNoteBan">
-                                <constraints/>
-                                <properties>
-                                  <background color="-1"/>
-                                  <caretColor color="-14800310"/>
-                                  <font name="Segoe UI" size="12" style="0"/>
-                                  <foreground color="-14800310"/>
-                                  <lineWrap value="true"/>
-                                  <margin top="6" left="8" bottom="6" right="8"/>
-                                  <toolTipText value="Add a reason before restoring access..."/>
+                                  <text value=""/>
                                   <wrapStyleWord value="true"/>
                                 </properties>
                               </component>
@@ -2737,7 +2701,7 @@
                           </scrollpane>
                           <component id="44346" class="javax.swing.JSeparator">
                             <constraints>
-                              <grid row="10" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                              <grid row="8" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                             </constraints>
                             <properties>
                               <foreground color="-12957072"/>
@@ -2746,7 +2710,7 @@
                           <grid id="3e411" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="-1">
                             <margin top="0" left="0" bottom="0" right="0"/>
                             <constraints>
-                              <grid row="11" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                              <grid row="9" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                             </constraints>
                             <properties>
                               <opaque value="false"/>
@@ -2782,7 +2746,7 @@
                           </grid>
                           <vspacer id="b14a2">
                             <constraints>
-                              <grid row="12" column="0" row-span="2" col-span="3" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
+                              <grid row="10" column="0" row-span="2" col-span="3" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
                             </constraints>
                           </vspacer>
                         </children>
@@ -3078,7 +3042,7 @@
                               <foreground color="-12957072"/>
                             </properties>
                           </component>
-                          <component id="510d0" class="javax.swing.JLabel">
+                          <component id="510d0" class="javax.swing.JLabel" binding="statusOfTheAccount">
                             <constraints>
                               <grid row="3" column="0" row-span="1" col-span="3" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                             </constraints>
@@ -3219,7 +3183,7 @@
                               <color color="-12957072"/>
                             </border>
                             <children>
-                              <component id="603dc" class="javax.swing.JTextArea" binding="reasonForRemoving">
+                              <component id="603dc" class="javax.swing.JTextArea" binding="reasonForRemovingOrBanning">
                                 <constraints/>
                                 <properties>
                                   <background color="-1"/>

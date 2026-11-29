@@ -242,7 +242,7 @@
                   <foreground color="-1643277"/>
                   <opaque value="false"/>
                   <selected value="false"/>
-                  <text value="CustomerClass"/>
+                  <text value="Customer"/>
                 </properties>
               </component>
               <component id="e4ccb" class="javax.swing.JRadioButton" binding="sellerRadioButton" default-binding="true">
