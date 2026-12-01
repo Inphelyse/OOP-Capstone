@@ -228,6 +228,13 @@ public class Admin extends JFrame {
         DateTimeFormatter myFormat = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
         currentDate.setText(myObj.format(myFormat));
 
+        reportMessage_feedbackMessage.setLineWrap(true);
+        reportMessage_feedbackMessage.setWrapStyleWord(true);
+        reportMessage_feedbackMessage.setEditable(false);
+        reasonForRemoving.setLineWrap(true);
+        reasonForRemoving.setWrapStyleWord(true);
+        reasonForRemoving.setEditable(false);
+
         int _customerTotal = Files.customerTotal();
         int _sellerTotal = Files.sellerTotal();
         int _courierTotal = Files.courierTotal();
@@ -325,11 +332,27 @@ public class Admin extends JFrame {
             loadUpdatedAct();
             loadReports();
         });
+
+        searchSellerAccountButton.addActionListener(e -> searchSeller());
+        searchSellerAccount.addActionListener(e -> searchSeller());
+        sortStatusSellerrReports.addActionListener(e -> searchSeller());
+
+        searchCustomerAccount.addActionListener(e -> searchCustomer());
+        sortStatusCustomerReports.addActionListener(e -> searchCustomer());
+
+
         SellersButton.addActionListener(e -> showAccountCounts());
         CustomersBtn.addActionListener(e -> showAccountCounts());
         CouriersBtn.addActionListener(e -> showAccountCounts());
-//
+        BansBtn.addActionListener(e -> searchBannedAccounts());
         FeedbackBtn.addActionListener(e -> loadReports());
+
+        bannedSearchAccountsButton.addActionListener(e -> searchBannedAccounts());
+        bannedSearchAccounts.addActionListener(e -> searchBannedAccounts());
+        sortAccountTypes.addActionListener(e -> searchBannedAccounts());
+
+        activityLogAccountSearchButton.addActionListener(e -> loadActivityHistory());
+        activityLogAccountSearch.addActionListener(e -> loadActivityHistory());
 
         viewFullHistoryButton.addActionListener(e -> {
             loadActivityHistory();
@@ -342,10 +365,37 @@ public class Admin extends JFrame {
             }
         });
 
+        sellerAccountsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showSellerItems();
+            }
+        });
+        customerAccountsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showCustomerCart();
+            }
+        });
+
         //==Reports and feedbacks part
+        allSubmissionsButton.addActionListener(e -> {
+            reportType = "All";
+            showReports();
+        });
+        reportSubmissionsButton.addActionListener(e -> {
+            reportType = "Report Issue";
+            showReports();
+        });
+        feedSubmissionsButton.addActionListener(e -> {
+            reportType = "Feedback";
+            showReports();
+        });
+        allSearchSubmissionsReportButton.addActionListener(e -> showReports());
+        allSearchSubmissionsReport.addActionListener(e -> showReports());
+        sortStatusReport.addActionListener(e -> showReports());
+        reportAndFeedbackSortAccountType.addActionListener(e -> showReports());
 
 
-        //updatesa
+
 
         SubmissionsTbl.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -362,6 +412,174 @@ public class Admin extends JFrame {
         //==== ======================================//
 
     }
+
+
+    // The items that the selected seller is selling
+    private void showSellerItems() {
+        DefaultTableModel model = makeModel(new String[]{"Item", "Price"});
+        int row = sellerAccountsTable.getSelectedRow();
+
+        if (row >= 0 && row < seller.size()) {
+            String sellerName = seller.get(row)[1];
+            File file = new File("Items/Items.txt");
+
+            if (file.exists()) {
+                try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        String[] parts = line.split("\\|");
+                        if (parts.length >= 4 && parts[2].trim().equalsIgnoreCase(sellerName)) {
+                            model.addRow(new Object[]{parts[1], "$" + parts[3]});
+                        }
+                    }
+                } catch (IOException e) {
+                    JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+                }
+            }
+        }
+
+        sellerListedItemsTable.setModel(model);
+        countSellerListedItems.setText(model.getRowCount() + " listed items");
+    }
+
+    // The cart of the selected customer
+    private void showCustomerCart() {
+        DefaultTableModel model = makeModel(new String[]{"Item", "Seller", "Price", "Qty"});
+        double total = 0;
+        int row = customerAccountsTable.getSelectedRow();
+
+        if (row >= 0 && row < customer.size()) {
+            String customerName = customer.get(row)[1];
+            File file = new File("Items/CustomerCart.txt");
+
+            if (file.exists()) {
+                try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        String[] parts = line.split("\\|");
+
+                        if (parts.length < 5 || !parts[0].trim().equalsIgnoreCase(customerName)) {
+                            continue;
+                        }
+
+                        try {
+                            total += Double.parseDouble(parts[4].trim());
+                        } catch (NumberFormatException e) {
+                            continue;
+                        }
+
+                        // If the item is already in the table then only add 1 to the quantity
+                        boolean found = false;
+                        for (int i = 0; i < model.getRowCount(); i++) {
+                            if (model.getValueAt(i, 0).toString().equals(parts[2])) {
+                                int qty = Integer.parseInt(model.getValueAt(i, 3).toString());
+                                model.setValueAt(qty + 1, i, 3);
+                                found = true;
+                                break;
+                            }
+                        }
+
+                        if (!found) {
+                            model.addRow(new Object[]{parts[2], parts[3], "$" + parts[4], 1});
+                        }
+                    }
+                } catch (IOException e) {
+                    JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+                }
+            }
+        }
+
+        customerCurrentCartTable.setModel(model);
+        customerCartTotal.setText(String.format("$%.2f", total));
+    }
+
+    // ===== For search and filter=========
+
+    private void searchSeller() {
+        filterAccounts("seller", seller, searchSellerAccount.getText(), sortStatusSellerrReports.getSelectedItem().toString());
+    }
+
+    private void searchCustomer() {
+        filterAccounts("customer", customer, searchCustomerAccount.getText(), sortStatusCustomerReports.getSelectedItem().toString());
+    }
+
+
+    // Reads the accounts again from the file then removes the accounts that do not match the search text (name or phone) and the status (All status, Active, or Banned)
+    private void filterAccounts(String role, ArrayList<String[]> accounts, String text, String status) {
+        try {
+            accounts.clear();
+            accounts.addAll(Files.readAccounts(role));
+            text = text.trim().toLowerCase();
+
+            // Looping backwards so removing an account will not skip the next one
+            for (int i = accounts.size() - 1; i >= 0; i--) {
+                String[] parts = accounts.get(i);
+                boolean isBanned = Files.isBanned(parts[0], parts[1]);
+                boolean remove = false;
+
+                if (!parts[1].toLowerCase().contains(text) && !parts[3].contains(text)) {
+                    remove = true;
+                }
+                if (status.equals("Active") && isBanned) {
+                    remove = true;
+                }
+                if (status.equals("Banned") && !isBanned) {
+                    remove = true;
+                }
+
+                if (remove) {
+                    accounts.remove(i);
+                }
+            }
+
+            generateTable();
+            showAccountCounts();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+
+    // Search and filter in the Bans page
+    private void searchBannedAccounts() {
+        try {
+            bannedAccounts = Files.readAccounts("banned");
+            String text = bannedSearchAccounts.getText().trim().toLowerCase();
+            String role_accountType = sortAccountTypes.getSelectedItem().toString();
+
+            for (int i = bannedAccounts.size() - 1; i >= 0; i--) {
+                String[] parts = bannedAccounts.get(i);
+                boolean flag = false;
+                if (!parts[1].toLowerCase().contains(text) && !parts[3].contains(text)) {
+                    flag = true;
+                }
+                if (!role_accountType.equals("All roles") && !parts[0].equalsIgnoreCase(role_accountType)) {
+                    flag = true;
+                }
+
+                if (flag) {
+                    bannedAccounts.remove(i);
+                }
+            }
+
+            DefaultTableModel banModel = makeModel(new String[]{"Name", "Role"});
+
+            for (int i = 0; i < bannedAccounts.size(); i++) {
+                String[] parts = bannedAccounts.get(i);
+                banModel.addRow(new Object[]{parts[1], parts[0]});
+            }
+
+            BannedTbl.setModel(banModel);
+            totalBannedAccount.setText(bannedAccounts.size() + " accounts");
+            showAccountCounts();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    //============================//
+
+
 
     // Show total accounts banned for each role
     private void showAccountCounts() {
@@ -974,14 +1192,23 @@ public class Admin extends JFrame {
 
         String[] reports = shownReports.get(row);
 
-        //updatesa
+        if (reports[9].equals("New")) {
+            reports[9] = "In review";
+            SubmissionsTbl.setValueAt("In review", row, 5);
+
+            try {
+                Files.writeReports(allReports);
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, e.getMessage());
+            }
+        }
 
         reportStatusLbl.setText(reports[9]);
         reportInfoLbl.setText(reports[0] + " - " + reports[4]);
         reportSubjectLbl.setText(reports[6]);
         accountNameAndType.setText(reports[2] + " - " + reports[1]);
         accountPhoneNum.setText(reports[3]);
-        //updatesa
+        reportMessage_feedbackMessage.setText(reports[7] + "\n\nRelated order: " + reports[5] + "\nAttachment: " + reports[8]);
     }
 
     // Mark resolved button

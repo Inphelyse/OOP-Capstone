@@ -284,7 +284,7 @@
                     <properties>
                       <font name="Segoe UI" size="12" style="0"/>
                       <foreground color="-1643277"/>
-                      <text value="11/11/2026"/>
+                      <text value="What's up"/>
                     </properties>
                   </component>
                   <component id="7ffc5" class="javax.swing.JLabel">
@@ -2025,7 +2025,7 @@
                             <properties>
                               <font name="Segoe UI" size="11" style="0"/>
                               <foreground color="-5785912"/>
-                              <text value="#R-1048 · Submitted 21 Nov 2026, 10:18 AM"/>
+                              <text value="What time is it? It's Onic time!"/>
                             </properties>
                           </component>
                           <component id="6797f" class="javax.swing.JLabel" binding="reportSubjectLbl">
@@ -2035,7 +2035,7 @@
                             <properties>
                               <font name="Segoe UI" size="18" style="1"/>
                               <foreground color="-1"/>
-                              <text value="Payment not reflected"/>
+                              <text value="(Subject Report)"/>
                             </properties>
                           </component>
                           <component id="8f1a6" class="javax.swing.JLabel" binding="accountNameAndType">
@@ -2045,7 +2045,7 @@
                             <properties>
                               <font name="Segoe UI" size="13" style="0"/>
                               <foreground color="-1643277"/>
-                              <text value="Maya Chen · Customer"/>
+                              <text value="(Anonymous) · (Role)"/>
                             </properties>
                           </component>
                           <component id="9e14e" class="javax.swing.JLabel" binding="accountPhoneNum">
@@ -2055,7 +2055,7 @@
                             <properties>
                               <font name="Segoe UI" size="12" style="0"/>
                               <foreground color="-5785912"/>
-                              <text value="099912312"/>
+                              <text value="xxxx-xxx-xxxx"/>
                             </properties>
                           </component>
                           <component id="5698" class="javax.swing.JSeparator">
@@ -2096,7 +2096,7 @@
                                   <foreground color="-14800310"/>
                                   <lineWrap value="true"/>
                                   <margin top="6" left="8" bottom="6" right="8"/>
-                                  <text value="Hello!"/>
+                                  <text value="Hello there!"/>
                                   <wrapStyleWord value="true"/>
                                 </properties>
                               </component>
@@ -2249,7 +2249,12 @@
                                 </constraints>
                                 <properties>
                                   <font name="Segoe UI" size="13" style="0"/>
-                                  <model/>
+                                  <model>
+                                    <item value="All roles"/>
+                                    <item value="Customer"/>
+                                    <item value="Seller"/>
+                                    <item value="Courier"/>
+                                  </model>
                                 </properties>
                               </component>
                               <component id="b2499" class="javax.swing.JButton" binding="bannedSearchAccountsButton">
@@ -2370,7 +2375,7 @@
                             <properties>
                               <font name="Segoe UI" size="22" style="1"/>
                               <foreground color="-1"/>
-                              <text value="Lucas Martin"/>
+                              <text value="(Anonymous)"/>
                             </properties>
                           </component>
                           <component id="54656" class="javax.swing.JLabel" binding="accountPhoneNumBannedAcc">
@@ -2380,7 +2385,7 @@
                             <properties>
                               <font name="Segoe UI" size="12" style="0"/>
                               <foreground color="-5785912"/>
-                              <text value="0999123"/>
+                              <text value="xxxx-xxx-xxxx"/>
                             </properties>
                           </component>
                           <grid id="e65e2" layout-manager="GridLayoutManager" row-count="2" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="40" vgap="6">
@@ -2410,7 +2415,7 @@
                                 <properties>
                                   <font name="Segoe UI" size="12" style="0"/>
                                   <foreground color="-1643277"/>
-                                  <text value="Seller"/>
+                                  <text value="xxxx"/>
                                 </properties>
                               </component>
                               <component id="1ba1a" class="javax.swing.JLabel">
@@ -2474,7 +2479,7 @@
                                   <foreground color="-14800310"/>
                                   <lineWrap value="true"/>
                                   <margin top="6" left="8" bottom="6" right="8"/>
-                                  <text value="Hello!"/>
+                                  <text value="Welcome!"/>
                                   <wrapStyleWord value="true"/>
                                 </properties>
                               </component>
