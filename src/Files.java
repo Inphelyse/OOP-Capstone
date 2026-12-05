@@ -1,4 +1,5 @@
 import javax.swing.*;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.*;
@@ -508,28 +509,9 @@ public class Files {
 
     // This reads the history.txt. Every row is action|username|role|admin|date and time
     public static ArrayList<String[]> readHistory() throws IOException {
-        ArrayList<String[]> history = new ArrayList<>();
-        File file = new File("Persons/history.txt");
+        return null;
+    }
 
-        if (!file.exists()) {
-            return history;
-        }
-
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            System.out.println("Read12");
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split("\\|", -1);
-                // Old rows were saved without the date and time
-                if (parts.length == 4) {
-                    String[] oldRow = {parts[0], parts[1], parts[2], parts[3], "-"};
-                    history.add(oldRow);
-                } else if (parts.length == 5) {
-                    history.add(parts);
-                }
-            }
-        }
-
-        return history;
+    public static void createDirectories(Path pictureFolder) {
     }
 }
