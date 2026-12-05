@@ -539,7 +539,7 @@ public class SellerForm extends JFrame {
                     if (status.equalsIgnoreCase("Pending")) {
                         totalPending++;
                     }
-                    else if (status.equalsIgnoreCase("Completed")) {
+                    else if (status.equalsIgnoreCase("Delivered")) {
                         totalCompleted++;
 
                         double price = Double.parseDouble(orderInfo[6].trim());
@@ -613,7 +613,7 @@ public class SellerForm extends JFrame {
                     if (status.equalsIgnoreCase("Pending")) {
                         totalPending++;
                     }
-                    else if (status.equalsIgnoreCase("Completed")) {
+                    else if (status.equalsIgnoreCase("Delivered")) {
                         totalCompleted++;
 
                         double price = Double.parseDouble(orderInfo[6].trim());
