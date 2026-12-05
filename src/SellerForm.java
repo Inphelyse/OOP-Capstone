@@ -197,10 +197,15 @@ public class SellerForm extends JFrame {
                 return;
             }
 
-            String orderId = OrderHistoryTable
-                    .getValueAt(selectedRow, 0).toString();
+            int modelRow = OrderHistoryTable.convertRowIndexToModel(selectedRow);
 
-            approveOrder(username, orderId);
+            String orderId = OrderHistoryTable.getModel()
+                    .getValueAt(modelRow, 0).toString();
+
+            String productName = OrderHistoryTable.getModel()
+                    .getValueAt(modelRow, 3).toString();
+
+            approveOrder(username, orderId, productName);
 
         });
 
@@ -874,7 +879,9 @@ public class SellerForm extends JFrame {
     }
 
 
-    private void approveOrder(String username, String orderId) {
+    private void approveOrder(String username,
+                              String orderId,
+                              String productName) {
 
         File orderFile = new File("Items/orderedItems.txt");
         File itemFile = new File("Items/Items.txt");
@@ -884,7 +891,6 @@ public class SellerForm extends JFrame {
             List<String> orderLines = Files.readAllLines(orderFile.toPath());
             List<String> itemLines = Files.readAllLines(itemFile.toPath());
 
-            // Keep a backup of the original stock data
             List<String> originalItemLines =
                     new java.util.ArrayList<>(itemLines);
 
@@ -894,9 +900,7 @@ public class SellerForm extends JFrame {
             int orderedQuantity = 0;
             int currentStock = 0;
 
-            String productName = "";
-
-            // 1. Find the selected order
+            // 1. Find the exact selected order
             for (int i = 0; i < orderLines.size(); i++) {
 
                 String[] orderInfo = orderLines.get(i).split("\\|", -1);
@@ -906,13 +910,14 @@ public class SellerForm extends JFrame {
                 }
 
                 if (orderInfo[0].trim().equals(orderId)
-                        && orderInfo[3].trim().equalsIgnoreCase(username)) {
+                        && orderInfo[3].trim().equalsIgnoreCase(username)
+                        && orderInfo[4].trim().equalsIgnoreCase(productName)) {
 
                     String status = orderInfo[8].trim();
 
                     if (status.equalsIgnoreCase("Approved")) {
                         JOptionPane.showMessageDialog(this,
-                                "This order has already been approved!");
+                                "This product has already been approved!");
                         return;
                     }
 
@@ -923,8 +928,9 @@ public class SellerForm extends JFrame {
                     }
 
                     orderIndex = i;
-                    productName = orderInfo[4].trim();
-                    orderedQuantity = Integer.parseInt(orderInfo[7].trim());
+
+                    orderedQuantity =
+                            Integer.parseInt(orderInfo[7].trim());
 
                     break;
                 }
@@ -942,7 +948,7 @@ public class SellerForm extends JFrame {
                 return;
             }
 
-            // 2. Find the product in Items.txt
+            // 2. Find the seller's product
             for (int i = 0; i < itemLines.size(); i++) {
 
                 String[] itemInfo = itemLines.get(i).split("\\|", -1);
@@ -955,7 +961,9 @@ public class SellerForm extends JFrame {
                         && itemInfo[2].trim().equalsIgnoreCase(username)) {
 
                     itemIndex = i;
-                    currentStock = Integer.parseInt(itemInfo[4].trim());
+
+                    currentStock =
+                            Integer.parseInt(itemInfo[4].trim());
 
                     break;
                 }
@@ -979,7 +987,8 @@ public class SellerForm extends JFrame {
             }
 
             // 4. Deduct stock
-            String[] itemInfo = itemLines.get(itemIndex).split("\\|", -1);
+            String[] itemInfo =
+                    itemLines.get(itemIndex).split("\\|", -1);
 
             int updatedStock = currentStock - orderedQuantity;
 
@@ -987,14 +996,15 @@ public class SellerForm extends JFrame {
 
             itemLines.set(itemIndex, String.join("|", itemInfo));
 
-            // 5. Change status to Approved
-            String[] orderInfo = orderLines.get(orderIndex).split("\\|", -1);
+            // 5. Update only the selected order
+            String[] orderInfo =
+                    orderLines.get(orderIndex).split("\\|", -1);
 
             orderInfo[8] = "Approved";
 
             orderLines.set(orderIndex, String.join("|", orderInfo));
 
-            // 6. Save the updated files
+            // 6. Save files
             Files.write(itemFile.toPath(), itemLines);
 
             try {
@@ -1003,7 +1013,6 @@ public class SellerForm extends JFrame {
 
             } catch (IOException ex) {
 
-                // Restore stock if saving the order fails
                 Files.write(itemFile.toPath(), originalItemLines);
 
                 throw ex;
@@ -1017,7 +1026,7 @@ public class SellerForm extends JFrame {
             OrderSummaryPnl.setVisible(false);
 
             JOptionPane.showMessageDialog(this,
-                    "Order successfully approved!\n"
+                    "Product successfully approved!\n"
                             + "Product: " + productName
                             + "\nStock deducted: " + orderedQuantity
                             + "\nRemaining stock: " + updatedStock);
