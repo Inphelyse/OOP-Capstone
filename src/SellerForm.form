@@ -220,7 +220,7 @@
                     <properties>
                       <font name="Segoe UI" size="13" style="0"/>
                       <foreground color="-1643277"/>
-                      <text value="An overview of Shops, reports, and Inventory"/>
+                      <text value="An overview of Shops, Reports, and Inventory"/>
                       <visible value="true"/>
                     </properties>
                   </component>
@@ -823,7 +823,7 @@
                           </grid>
                         </constraints>
                         <properties>
-                          <font size="22"/>
+                          <font size="18"/>
                           <text value=""/>
                         </properties>
                       </component>
@@ -873,9 +873,9 @@
                                       <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                                     </constraints>
                                     <properties>
-                                      <font name="Segoe UI" size="14"/>
+                                      <font name="Segoe UI" size="16" style="1"/>
                                       <foreground color="-1"/>
-                                      <text value="Price:"/>
+                                      <text value="Price*"/>
                                     </properties>
                                   </component>
                                   <component id="783ed" class="javax.swing.JTextField" binding="priceText">
@@ -885,7 +885,7 @@
                                       </grid>
                                     </constraints>
                                     <properties>
-                                      <font size="22"/>
+                                      <font name="Segoe UI" size="18" style="0"/>
                                     </properties>
                                   </component>
                                   <hspacer id="4e8af">
@@ -913,9 +913,9 @@
                                   <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                                 </constraints>
                                 <properties>
-                                  <font name="Segoe UI" size="14"/>
+                                  <font name="Segoe UI" size="16" style="1"/>
                                   <foreground color="-1"/>
-                                  <text value="Stock Quantity"/>
+                                  <text value="Stock Quantity*"/>
                                 </properties>
                               </component>
                               <component id="caaa" class="javax.swing.JTextField" binding="stockQuantityText">
@@ -925,7 +925,7 @@
                                   </grid>
                                 </constraints>
                                 <properties>
-                                  <font size="22"/>
+                                  <font size="18"/>
                                 </properties>
                               </component>
                               <hspacer id="cc8f0">
@@ -952,6 +952,7 @@
                           <grid row="9" column="0" row-span="1" col-span="8" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties>
+                          <font name="Segoe UI" size="14" style="1"/>
                           <text value="Upload Product Image"/>
                         </properties>
                       </component>
@@ -962,6 +963,7 @@
                         <properties>
                           <background color="-875199"/>
                           <borderPainted value="true"/>
+                          <font name="Segoe UI" size="15" style="1"/>
                           <foreground color="-16777216"/>
                           <text value="Save Product"/>
                         </properties>
@@ -973,6 +975,7 @@
                         <properties>
                           <background color="-13882067"/>
                           <focusTraversalPolicyProvider value="true"/>
+                          <font name="Segoe UI" size="15" style="1"/>
                           <foreground color="-1"/>
                           <text value="Clear"/>
                         </properties>
@@ -1004,6 +1007,7 @@
                               </grid>
                             </constraints>
                             <properties>
+                              <font name="Segoe UI" size="14" style="0"/>
                               <foreground color="-1"/>
                               <horizontalAlignment value="0"/>
                               <text value="No Image to preview"/>
