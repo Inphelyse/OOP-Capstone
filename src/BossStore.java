@@ -121,7 +121,7 @@ public class BossStore extends JFrame{
             case "Courier" -> new CourierForm(account[1], type).setVisible(true);
             case "Customer" -> new CustomerForm(new CustomerClass(account[1], account[2],account[3], account[4])).setVisible(true);
             default -> {
-                JOptionPane.showMessageDialog(this, "Welcome, " + username + "! (Customer) Wala pay panel for Customer");
+                JOptionPane.showMessageDialog(this, "Welcome, " + username + "! (" + type + ") Wala pay panel for Customer");
                 logInUsernameField.setText("");
                 logInPasswordField.setText("");
                 return;

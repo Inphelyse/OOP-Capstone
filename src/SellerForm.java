@@ -1,9 +1,13 @@
 import javax.swing.*;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.nio.file.Path;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.awt.*;
 import java.io.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -103,8 +107,21 @@ public class SellerForm extends JFrame {
     private JLabel orderQuantityLbl;
     private JPanel OrderSummaryPnl;
     private JLabel totalLbl;
+    private JButton btnReportSeller;
+    private JPanel ReportFeedbackPnlSeller;
+    private JRadioButton rbReportIssue;
+    private JRadioButton rbShareFeedback;
+    private JComboBox cmbCategory;
+    private JTextField txtRelatedOrder;
+    private JTextField txtSubject;
+    private JTextArea txtDetails;
+    private JLabel lblCharCount;
+    private JButton btnSubmitReport;
+    private JButton btnCancelReport;
     private String newImagepath = "";
     private File selectedImageFile = null;
+
+    private String attachedFileName = "None";
 
 
     public SellerForm(String username, String _accountType) {
@@ -431,6 +448,9 @@ public class SellerForm extends JFrame {
         myProductButton.addActionListener(e -> showPage("Myproducts"));
         addProductsButton.addActionListener(e -> showPage("addproducts"));
         OrderHistoryBtn.addActionListener(e -> showPage("OrderHistory"));
+
+        btnReportSeller.addActionListener(e -> showPage("report"));
+        setupReportFeedback(username);
         ProductDetails.setVisible(false);
         OrderSummaryPnl.setVisible(false);
 
@@ -723,6 +743,173 @@ public class SellerForm extends JFrame {
         ProductImageLbl.setVerticalAlignment(SwingConstants.CENTER);
     }
 
+    private String findPhone(String username) {
+        File file = new File("Persons/seller.txt");
+        if (file.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    String[] row = line.split("\\|", -1);
+                    if (row.length >= 4 && row[1].trim().equals(username)) {
+                        return row[3].trim();
+                    }
+                }
+            } catch (IOException ex) {
+                // fall through and use N/A
+            }
+        }
+        return "N/A";
+    }
+
+    // REPORT & FEEDBACK SAVE TO FeedBack and Feedbacks_Report.txt
+    private void setupReportFeedback(String username) {
+        // The phone number is read from the saved account since the form only gets the username
+        String phone = findPhone(username);
+
+        // Fill in the "Reply details" card (same layout as the customer page)
+        JPanel rightCol = (JPanel) ReportFeedbackPnlSeller.getComponent(3);
+        JPanel replyCard = (JPanel) rightCol.getComponent(1);
+        ((JLabel) replyCard.getComponent(2)).setText("I'm submitting as " + username);
+        ((JLabel) replyCard.getComponent(3)).setText(phone);
+        ((JLabel) replyCard.getComponent(4)).setText("Updates will be sent to this phone number.");
+
+        cmbCategory.setModel(new DefaultComboBoxModel<>(new String[]{"Orders", "Payment", "Products", "Courier", "Account", "Other"}));
+
+        rbReportIssue.addActionListener(e -> {
+            rbReportIssue.setBackground(Color.decode("#F5A624"));
+            rbShareFeedback.setBackground(Color.WHITE);
+            btnSubmitReport.setText("Submit report");
+        });
+
+        rbShareFeedback.addActionListener(e -> {
+            rbShareFeedback.setBackground(Color.decode("#F5A624"));
+            rbReportIssue.setBackground(Color.WHITE);
+            btnSubmitReport.setText("Submit feedback");
+        });
+
+        String subjectPlaceholder = "Briefly describe your issue";
+        txtSubject.setText(subjectPlaceholder);
+        txtSubject.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (txtSubject.getText().equals(subjectPlaceholder)) {
+                    txtSubject.setText("");
+                }
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (txtSubject.getText().trim().isEmpty()) {
+                    txtSubject.setText(subjectPlaceholder);
+                }
+            }
+        });
+
+        String detailsPlaceholder = "What happened? Include any details that can help us understand the issue.";
+        txtDetails.setText(detailsPlaceholder);
+        txtDetails.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (txtDetails.getText().equals(detailsPlaceholder)) {
+                    txtDetails.setText("");
+                }
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (txtDetails.getText().trim().isEmpty()) {
+                    txtDetails.setText(detailsPlaceholder);
+                    lblCharCount.setText("0 / 1,000 characters");
+                }
+            }
+        });
+
+        txtDetails.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { updateCount(); }
+            public void removeUpdate(DocumentEvent e) { updateCount(); }
+            public void changedUpdate(DocumentEvent e) { updateCount(); }
+
+            private void updateCount() {
+                String text = txtDetails.getText();
+                if (text.equals(detailsPlaceholder)) {
+                    lblCharCount.setText("0 / 1,000 characters");
+                } else {
+                    lblCharCount.setText(text.length() + " / 1,000 characters");
+                    if (text.length() > 1000) {
+                        lblCharCount.setForeground(Color.RED);
+                    } else {
+                        lblCharCount.setForeground(Color.decode("#B8C0D6"));
+                    }
+                }
+            }
+        });
+
+        btnSubmitReport.addActionListener(e -> {
+            String subject = txtSubject.getText().trim();
+            String details = txtDetails.getText().trim();
+
+            if (subject.isEmpty() || subject.equals(subjectPlaceholder)) {
+                JOptionPane.showMessageDialog(this, "Please enter a Subject.");
+                return;
+            }
+            if (details.isEmpty() || details.equals(detailsPlaceholder)) {
+                JOptionPane.showMessageDialog(this, "Please enter the Details.");
+                return;
+            }
+            if (details.length() > 1000) {
+                JOptionPane.showMessageDialog(this, "Details cannot exceed 1,000 characters.");
+                return;
+            }
+
+            String type = rbReportIssue.isSelected() ? "Report Issue" : "Feedback";
+            String category = cmbCategory.getSelectedItem().toString();
+            String relatedOrder = txtRelatedOrder.getText().trim();
+            if (relatedOrder.isEmpty()) {
+                relatedOrder = "N/A";
+            }
+
+            // The file uses | to split the fields so it cannot be inside the text
+            String cleanDetails = details.replace("\r", " ").replace("\n", " ").replace("|", "/");
+            String cleanSubject = subject.replace("|", "/");
+            String cleanOrder = relatedOrder.replace("|", "/");
+
+            try {
+                File folder = new File("FeedBack and Reports");
+                if (!folder.exists()) {
+                    folder.mkdirs();
+                }
+
+                File reportFile = new File(folder, "Feedbacks_Report.txt");
+                try (BufferedWriter bw = new BufferedWriter(new FileWriter(reportFile, true))) {
+                    String line = type + "|" + "Seller|"
+                            + username + "|"
+                            + phone + "|"
+                            + category + "|"
+                            + cleanOrder + "|"
+                            + cleanSubject + "|"
+                            + cleanDetails + "|"
+                            + attachedFileName;
+
+                    bw.write(line);
+                    bw.newLine();
+                }
+
+                JOptionPane.showMessageDialog(this, type + " submitted! Saved to FeedBack and Reports/Feedbacks_Report.txt");
+
+                txtSubject.setText(subjectPlaceholder);
+                txtDetails.setText(detailsPlaceholder);
+                txtRelatedOrder.setText("");
+                lblCharCount.setText("0 / 1,000 characters");
+                attachedFileName = "None";
+
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(this, "Error saving report: " + ex.getMessage());
+            }
+        });
+
+        btnCancelReport.addActionListener(e -> showPage("dashboard"));
+    }
+
     private void showPage(String page) {
         // Home part
 
@@ -731,6 +918,8 @@ public class SellerForm extends JFrame {
         MyProductsPnl.setVisible(page.equals("Myproducts"));
         AddProductPnl.setVisible(page.equals("addproducts"));
         OrderHistory.setVisible(page.equals("OrderHistory"));
+
+        ReportFeedbackPnlSeller.setVisible(page.equals("report"));
 
         //update navigation Button
         switch (page) {
@@ -745,6 +934,9 @@ public class SellerForm extends JFrame {
                 break;
             case "OrderHistory":
                 setActiveNavigation(OrderHistoryBtn);
+                break;
+            case "report":
+                setActiveNavigation(btnReportSeller);
                 break;
         }
 
@@ -766,7 +958,8 @@ public class SellerForm extends JFrame {
                 dashboardButton,
                 myProductButton,
                 addProductsButton,
-                OrderHistoryBtn
+                OrderHistoryBtn,
+                btnReportSeller
         };
 
         // Reset all buttons
@@ -1072,8 +1265,9 @@ public class SellerForm extends JFrame {
     }
 
 
-
-
+    private void createUIComponents() {
+        // TODO: place custom component creation code here
+    }
 }
 
 

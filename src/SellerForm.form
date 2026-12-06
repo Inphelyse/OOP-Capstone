@@ -84,7 +84,7 @@
             </properties>
             <border type="none"/>
             <children>
-              <grid id="f2e3f" binding="NavigationPnl" layout-manager="GridLayoutManager" row-count="5" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="6">
+              <grid id="f2e3f" binding="NavigationPnl" layout-manager="GridLayoutManager" row-count="7" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="6">
                 <margin top="16" left="12" bottom="16" right="12"/>
                 <constraints>
                   <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="0" anchor="0" fill="3" indent="0" use-parent-layout="false">
@@ -173,9 +173,34 @@
                       <grid row="4" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
                     </constraints>
                   </vspacer>
+                  <component id="c0248" class="javax.swing.JButton" binding="btnReportSeller">
+                    <constraints>
+                      <grid row="5" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="180" height="32"/>
+                      </grid>
+                    </constraints>
+                    <properties>
+                      <background color="-678364"/>
+                      <borderPainted value="false"/>
+                      <focusPainted value="false"/>
+                      <foreground color="-14998719"/>
+                      <opaque value="true"/>
+                      <text value="Report / feedback"/>
+                    </properties>
+                  </component>
+                  <component id="57fda" class="javax.swing.JLabel">
+                    <constraints>
+                      <grid row="6" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <font size="10"/>
+                      <foreground color="-4669482"/>
+                      <text value="&lt;html&gt;Report an issue or share&lt;br&gt;your shopping feedback.&lt;/html&gt;"/>
+                    </properties>
+                  </component>
                 </children>
               </grid>
-              <grid id="df25c" binding="DataPnl" layout-manager="GridLayoutManager" row-count="6" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="14">
+              <grid id="df25c" binding="DataPnl" layout-manager="GridLayoutManager" row-count="7" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="14">
                 <margin top="20" left="24" bottom="20" right="24"/>
                 <constraints>
                   <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
@@ -1369,6 +1394,463 @@
                           </component>
                         </children>
                       </grid>
+                    </children>
+                  </grid>
+                  <grid id="1277e" binding="ReportFeedbackPnlSeller" layout-manager="GridLayoutManager" row-count="4" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="20" vgap="10">
+                    <margin top="20" left="20" bottom="20" right="20"/>
+                    <constraints>
+                      <grid row="6" column="0" row-span="1" col-span="2" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <background color="-14472115"/>
+                    </properties>
+                    <border type="none"/>
+                    <children>
+                      <component id="e4b33" class="javax.swing.JLabel">
+                        <constraints>
+                          <grid row="0" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties>
+                          <font size="26" style="1"/>
+                          <foreground color="-1"/>
+                          <text value="Report &amp; feedback"/>
+                        </properties>
+                      </component>
+                      <component id="14e6" class="javax.swing.JLabel">
+                        <constraints>
+                          <grid row="1" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties>
+                          <foreground color="-4669482"/>
+                          <text value="Tell us about an issue or share ideas to improve your shopping experience."/>
+                        </properties>
+                      </component>
+                      <grid id="53b72" layout-manager="GridLayoutManager" row-count="13" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="16" vgap="6">
+                        <margin top="16" left="16" bottom="16" right="16"/>
+                        <constraints>
+                          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="1" fill="1" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties>
+                          <background color="-13945511"/>
+                        </properties>
+                        <border type="none"/>
+                        <children>
+                          <component id="4fd43" class="javax.swing.JLabel">
+                            <constraints>
+                              <grid row="0" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <font size="16" style="1"/>
+                              <foreground color="-1"/>
+                              <text value="How can we help?"/>
+                            </properties>
+                          </component>
+                          <component id="31c1e" class="javax.swing.JSeparator">
+                            <constraints>
+                              <grid row="1" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties/>
+                          </component>
+                          <component id="6f085" class="javax.swing.JRadioButton" binding="rbReportIssue">
+                            <constraints>
+                              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                                <preferred-size width="-1" height="34"/>
+                              </grid>
+                            </constraints>
+                            <properties>
+                              <background color="-678364"/>
+                              <focusPainted value="false"/>
+                              <foreground color="-14998719"/>
+                              <opaque value="true"/>
+                              <selected value="true"/>
+                              <text value="Report an issue"/>
+                            </properties>
+                          </component>
+                          <component id="b1362" class="javax.swing.JRadioButton" binding="rbShareFeedback">
+                            <constraints>
+                              <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                                <preferred-size width="-1" height="34"/>
+                              </grid>
+                            </constraints>
+                            <properties>
+                              <background color="-1"/>
+                              <focusPainted value="false"/>
+                              <foreground color="-14998719"/>
+                              <opaque value="true"/>
+                              <text value="Share feedback"/>
+                            </properties>
+                          </component>
+                          <component id="f34fa" class="javax.swing.JLabel">
+                            <constraints>
+                              <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <font size="10"/>
+                              <foreground color="-4669482"/>
+                              <text value="Category *"/>
+                            </properties>
+                          </component>
+                          <component id="a7908" class="javax.swing.JLabel">
+                            <constraints>
+                              <grid row="3" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <font size="10"/>
+                              <foreground color="-4669482"/>
+                              <text value="Related order (optional)"/>
+                            </properties>
+                          </component>
+                          <component id="45d13" class="javax.swing.JComboBox" binding="cmbCategory">
+                            <constraints>
+                              <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                                <preferred-size width="-1" height="28"/>
+                              </grid>
+                            </constraints>
+                            <properties>
+                              <model>
+                                <item value="Order &amp; delivery"/>
+                                <item value="Payment"/>
+                                <item value="Product"/>
+                                <item value="Seller"/>
+                                <item value="Account"/>
+                                <item value="Other"/>
+                              </model>
+                            </properties>
+                          </component>
+                          <component id="ef129" class="javax.swing.JTextField" binding="txtRelatedOrder">
+                            <constraints>
+                              <grid row="4" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                                <preferred-size width="-1" height="28"/>
+                              </grid>
+                            </constraints>
+                            <properties>
+                              <text value="#AB-11628"/>
+                            </properties>
+                          </component>
+                          <component id="485ae" class="javax.swing.JLabel">
+                            <constraints>
+                              <grid row="5" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <font size="10"/>
+                              <foreground color="-4669482"/>
+                              <text value="Subject *"/>
+                            </properties>
+                          </component>
+                          <component id="aec6d" class="javax.swing.JTextField" binding="txtSubject">
+                            <constraints>
+                              <grid row="6" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="6" anchor="8" fill="1" indent="0" use-parent-layout="false">
+                                <preferred-size width="-1" height="28"/>
+                              </grid>
+                            </constraints>
+                            <properties>
+                              <text value="Briefly describe your issue"/>
+                            </properties>
+                          </component>
+                          <component id="c0fcf" class="javax.swing.JLabel">
+                            <constraints>
+                              <grid row="7" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <font size="10"/>
+                              <foreground color="-4669482"/>
+                              <text value="Details *"/>
+                            </properties>
+                          </component>
+                          <scrollpane id="4cb2e">
+                            <constraints>
+                              <grid row="8" column="0" row-span="1" col-span="2" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false">
+                                <preferred-size width="-1" height="110"/>
+                              </grid>
+                            </constraints>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="c0344" class="javax.swing.JTextArea" binding="txtDetails">
+                                <constraints/>
+                                <properties>
+                                  <lineWrap value="true"/>
+                                  <text value="What happened? Include any details that can help us understand the issue."/>
+                                  <wrapStyleWord value="true"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </scrollpane>
+                          <component id="ca91e" class="javax.swing.JLabel" binding="lblCharCount">
+                            <constraints>
+                              <grid row="9" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <font size="9"/>
+                              <foreground color="-4669482"/>
+                              <text value="0 / 1,000 characters"/>
+                            </properties>
+                          </component>
+                          <grid id="dc65a" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="14" vgap="-1">
+                            <margin top="0" left="0" bottom="0" right="0"/>
+                            <constraints>
+                              <grid row="10" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <opaque value="false"/>
+                            </properties>
+                            <border type="none"/>
+                            <children>
+                              <hspacer id="67d50">
+                                <constraints>
+                                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                              </hspacer>
+                            </children>
+                          </grid>
+                          <component id="efde6" class="javax.swing.JSeparator">
+                            <constraints>
+                              <grid row="11" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties/>
+                          </component>
+                          <grid id="1633d" layout-manager="GridLayoutManager" row-count="1" column-count="4" same-size-horizontally="false" same-size-vertically="false" hgap="12" vgap="-1">
+                            <margin top="0" left="0" bottom="0" right="0"/>
+                            <constraints>
+                              <grid row="12" column="0" row-span="1" col-span="2" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <opaque value="false"/>
+                            </properties>
+                            <border type="none"/>
+                            <children>
+                              <component id="a7c19" class="javax.swing.JButton" binding="btnSubmitReport">
+                                <constraints>
+                                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false">
+                                    <preferred-size width="140" height="32"/>
+                                  </grid>
+                                </constraints>
+                                <properties>
+                                  <background color="-678364"/>
+                                  <borderPainted value="false"/>
+                                  <focusPainted value="false"/>
+                                  <font style="1"/>
+                                  <foreground color="-14998719"/>
+                                  <opaque value="true"/>
+                                  <text value="Submit report"/>
+                                </properties>
+                              </component>
+                              <component id="77037" class="javax.swing.JButton" binding="btnCancelReport">
+                                <constraints>
+                                  <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false">
+                                    <preferred-size width="110" height="32"/>
+                                  </grid>
+                                </constraints>
+                                <properties>
+                                  <background color="-1"/>
+                                  <focusPainted value="false"/>
+                                  <foreground color="-14998719"/>
+                                  <opaque value="true"/>
+                                  <text value="Cancel"/>
+                                </properties>
+                              </component>
+                              <hspacer id="4a821">
+                                <constraints>
+                                  <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                              </hspacer>
+                              <component id="391e4" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="0" column="3" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="10"/>
+                                  <foreground color="-4669482"/>
+                                  <text value="* Required fields"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                      <grid id="98057" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="16">
+                        <margin top="0" left="0" bottom="0" right="0"/>
+                        <constraints>
+                          <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="1" fill="1" indent="0" use-parent-layout="false">
+                            <preferred-size width="290" height="-1"/>
+                          </grid>
+                        </constraints>
+                        <properties>
+                          <opaque value="false"/>
+                        </properties>
+                        <border type="none"/>
+                        <children>
+                          <grid id="2f9c9" layout-manager="GridLayoutManager" row-count="6" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="6">
+                            <margin top="16" left="16" bottom="16" right="16"/>
+                            <constraints>
+                              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <background color="-13945511"/>
+                            </properties>
+                            <border type="none"/>
+                            <children>
+                              <component id="f48cf" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="16" style="1"/>
+                                  <foreground color="-1"/>
+                                  <text value="Before you send"/>
+                                </properties>
+                              </component>
+                              <component id="e3376" class="javax.swing.JSeparator">
+                                <constraints>
+                                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties/>
+                              </component>
+                              <component id="66442" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="12" style="1"/>
+                                  <foreground color="-1"/>
+                                  <text value="Report an issue"/>
+                                </properties>
+                              </component>
+                              <component id="a12ea" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="10"/>
+                                  <foreground color="-4669482"/>
+                                  <text value="&lt;html&gt;For problems with an order, delivery,&lt;br&gt;a seller, or a product listing.&lt;/html&gt;"/>
+                                </properties>
+                              </component>
+                              <component id="841f9" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="12" style="1"/>
+                                  <foreground color="-1"/>
+                                  <text value="Share feedback"/>
+                                </properties>
+                              </component>
+                              <component id="b52cf" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="10"/>
+                                  <foreground color="-4669482"/>
+                                  <text value="&lt;html&gt;For suggestions, ideas, or comments&lt;br&gt;about your shopping experience.&lt;/html&gt;"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="c7bf6" layout-manager="GridLayoutManager" row-count="5" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="6">
+                            <margin top="16" left="16" bottom="16" right="16"/>
+                            <constraints>
+                              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <background color="-13945511"/>
+                            </properties>
+                            <border type="none"/>
+                            <children>
+                              <component id="62a3" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="16" style="1"/>
+                                  <foreground color="-1"/>
+                                  <text value="Reply details"/>
+                                </properties>
+                              </component>
+                              <component id="c39c8" class="javax.swing.JSeparator">
+                                <constraints>
+                                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties/>
+                              </component>
+                              <component id="52f73" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="10"/>
+                                  <foreground color="-4669482"/>
+                                  <text value="I'm submitting as Maya Chen"/>
+                                </properties>
+                              </component>
+                              <component id="4f19a" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="12" style="1"/>
+                                  <foreground color="-1"/>
+                                  <text value="maya.chen@example.com"/>
+                                </properties>
+                              </component>
+                              <component id="c82d6" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="10"/>
+                                  <foreground color="-4669482"/>
+                                  <text value="Replies will be sent to this email."/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="936a1" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="6">
+                            <margin top="16" left="16" bottom="16" right="16"/>
+                            <constraints>
+                              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                            </constraints>
+                            <properties>
+                              <background color="-13945511"/>
+                            </properties>
+                            <border type="none"/>
+                            <children>
+                              <component id="40ec8" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="16" style="1"/>
+                                  <foreground color="-1"/>
+                                  <text value="Keep your information safe"/>
+                                </properties>
+                              </component>
+                              <component id="12dcb" class="javax.swing.JSeparator">
+                                <constraints>
+                                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties/>
+                              </component>
+                              <component id="bc696" class="javax.swing.JLabel">
+                                <constraints>
+                                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                                </constraints>
+                                <properties>
+                                  <font size="10"/>
+                                  <foreground color="-4669482"/>
+                                  <text value="&lt;html&gt;Do not include your password, full payment&lt;br&gt;card number, or other sensitive information&lt;br&gt;in your message or attachments.&lt;/html&gt;"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                      <vspacer id="d839b">
+                        <constraints>
+                          <grid row="3" column="0" row-span="1" col-span="2" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                      </vspacer>
                     </children>
                   </grid>
                 </children>

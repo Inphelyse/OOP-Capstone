@@ -14,6 +14,7 @@ public class Files {
         System.out.println("default accs");
         new File("Persons").mkdirs();
 
+        createDefaultFile("admin", "Admin|Jay Vince|123123123|094912212|Secret");
         createDefaultFile("admin", "Admin|C|123123123|099912712|Secret");
         createDefaultFile("admin", "Admin|B|123123123|099912312|Secret");
         createDefaultFile("admin", "Admin|A|123123123|099911262|Secret");
