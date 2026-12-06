@@ -84,6 +84,12 @@ public class CustomerForm extends JFrame {
                 return;
             }
 
+            // Re-check stock and seller availability before placing the order
+            if (!validateCartBeforeCheckout(customer)) {
+                loadCartItems(customer);
+                return;
+            }
+
             String orderId = saveOrderToFile(customer);
             if (orderId.isEmpty()) {
                 return;
@@ -749,11 +755,73 @@ public class CustomerForm extends JFrame {
     }
 
     // =========================================================================
-    // 4. CHECKOUT: WRITE CART TO Items/orderedItems.txt
+    // 4. CHECKOUT: VALIDATE CART & WRITE TO Items/orderedItems.txt
     // Format: orderId|customerName|address|seller|itemName|imagePath|price|qty|status
     // =========================================================================
+
+    // Checks every cart item against Items/Items.txt before checkout
+    // (catches out-of-stock items or products whose seller was banned/removed)
+    private boolean validateCartBeforeCheckout(CustomerClass customer) {
+        for (int i = 0; i < customer.cart.size(); i++) {
+            Item item = customer.cart.get(i);
+            int availableStock = getAvailableStock(item.getName(), item.getSeller());
+
+            if (availableStock == -1) {
+                JOptionPane.showMessageDialog(this,
+                        "\"" + item.getName() + "\" by " + item.getSeller()
+                                + " is no longer available.\nPlease remove it from your cart before checking out.");
+                return false;
+            }
+
+            if (availableStock == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "\"" + item.getName() + "\" is currently out of stock.\nPlease remove it from your cart.");
+                return false;
+            }
+
+            if (item.getQuantity() > availableStock) {
+                JOptionPane.showMessageDialog(this,
+                        "Not enough stock for \"" + item.getName() + "\".\n"
+                                + "Available: " + availableStock + " | In your cart: " + item.getQuantity()
+                                + "\nPlease lower the quantity before checking out.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Generates a random AB-XXXXX order ID that does not already exist in orderedItems.txt
+    private String generateUniqueOrderId() {
+        ArrayList<String> existingIds = new ArrayList<>();
+        File orderFile = getOrderedItemsFile();
+
+        if (orderFile.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(orderFile))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (line.trim().isEmpty()) {
+                        continue;
+                    }
+                    String[] parts = line.split("\\|");
+                    if (parts.length > 0 && !existingIds.contains(parts[0].trim())) {
+                        existingIds.add(parts[0].trim());
+                    }
+                }
+            } catch (IOException e) {
+                // If reading fails, still fall back to a random ID below
+            }
+        }
+
+        String orderId;
+        do {
+            orderId = "AB-" + (int) (Math.random() * 90000 + 10000);
+        } while (existingIds.contains(orderId));
+
+        return orderId;
+    }
+
     private String saveOrderToFile(CustomerClass customer) {
-        String orderId = "AB-" + (int) (Math.random() * 90000 + 10000);
+        String orderId = generateUniqueOrderId();
 
         try {
             File itemsDir = new File("Items");
@@ -921,10 +989,15 @@ public class CustomerForm extends JFrame {
         lblStep4.setForeground(progress >= 100 ? gold : muted);
 
         updatesCard.removeAll();
-        updatesCard.setLayout(new BoxLayout(updatesCard, BoxLayout.Y_AXIS));
+        updatesCard.setLayout(new BorderLayout(0, 8));
+
+        // Top section: order selector (scrollable horizontally if there are many orders)
+        JPanel topSection = new JPanel();
+        topSection.setLayout(new BoxLayout(topSection, BoxLayout.Y_AXIS));
+        topSection.setOpaque(false);
 
         if (orderIds.size() > 1) {
-            JPanel switchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            JPanel switchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
             switchRow.setOpaque(false);
             JLabel lblPick = new JLabel("Select order:");
             lblPick.setForeground(Color.WHITE);
@@ -948,14 +1021,30 @@ public class CustomerForm extends JFrame {
                 });
                 switchRow.add(btnOrd);
             }
-            updatesCard.add(switchRow);
+
+            JScrollPane switchScroll = new JScrollPane(switchRow,
+                    JScrollPane.VERTICAL_SCROLLBAR_NEVER,
+                    JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            switchScroll.setBorder(null);
+            switchScroll.setOpaque(false);
+            switchScroll.getViewport().setOpaque(false);
+            switchScroll.setPreferredSize(new Dimension(0, 44));
+            topSection.add(switchScroll);
         }
 
         JLabel title = new JLabel("Order items & status");
         title.setFont(new Font("SansSerif", Font.BOLD, 16));
         title.setForeground(Color.WHITE);
-        title.setBorder(BorderFactory.createEmptyBorder(8, 0, 4, 0));
-        updatesCard.add(title);
+        title.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        topSection.add(title);
+
+        updatesCard.add(topSection, BorderLayout.NORTH);
+
+        // Center section: scrollable list of items in the selected order
+        JPanel itemsListPnl = new JPanel();
+        itemsListPnl.setLayout(new BoxLayout(itemsListPnl, BoxLayout.Y_AXIS));
+        itemsListPnl.setOpaque(false);
 
         for (int i = 0; i < currentOrder.size(); i++) {
             String[] row = currentOrder.get(i);
@@ -964,8 +1053,16 @@ public class CustomerForm extends JFrame {
             itemLbl.setFont(new Font("SansSerif", Font.PLAIN, 12));
             itemLbl.setForeground(gold);
             itemLbl.setBorder(BorderFactory.createEmptyBorder(4, 0, 2, 0));
-            updatesCard.add(itemLbl);
+            itemsListPnl.add(itemLbl);
         }
+
+        JScrollPane updatesScroll = new JScrollPane(itemsListPnl);
+        updatesScroll.setBorder(null);
+        updatesScroll.setOpaque(false);
+        updatesScroll.getViewport().setOpaque(false);
+        updatesScroll.getVerticalScrollBar().setUnitIncrement(12);
+        updatesScroll.setPreferredSize(new Dimension(0, 180));
+        updatesCard.add(updatesScroll, BorderLayout.CENTER);
 
         JLabel lblTracking = (JLabel) shipmentCard.getComponent(3);
         lblTracking.setText("ParcelPost · " + selectedOrderId);
@@ -1197,17 +1294,38 @@ public class CustomerForm extends JFrame {
         InsertItemsPnl.repaint();
     }
 
+    // Safely loads and scales a product image; shows "No Image" if the file is missing
+    private JLabel createImageLabel(String imagePath, int width, int height) {
+        JLabel lblImage = new JLabel();
+        lblImage.setHorizontalAlignment(SwingConstants.CENTER);
+        lblImage.setVerticalAlignment(SwingConstants.CENTER);
+        lblImage.setPreferredSize(new Dimension(width, height));
+        lblImage.setOpaque(true);
+        lblImage.setBackground(new Color(0xE8E5DF));
+
+        File imgFile = new File(imagePath);
+        if (imgFile.exists()) {
+            ImageIcon raw = new ImageIcon(imagePath);
+            if (raw.getIconWidth() > 0 && raw.getIconHeight() > 0) {
+                Image scaled = raw.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                lblImage.setIcon(new ImageIcon(scaled));
+                return lblImage;
+            }
+        }
+
+        // Fallback text when image file is missing or unreadable
+        lblImage.setText("No Image");
+        lblImage.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lblImage.setForeground(new Color(0x475569));
+        return lblImage;
+    }
+
     private JPanel createProductCard(Item item, CustomerClass customer, int availableStock) {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(new Color(0x1E2942));
         card.setBorder(BorderFactory.createLineBorder(new Color(0x33415C), 1));
 
-        ImageIcon raw = new ImageIcon(item.getImagePath());
-        Image scaled = raw.getImage().getScaledInstance(360, 175, Image.SCALE_SMOOTH);
-        JLabel lblImage = new JLabel(new ImageIcon(scaled));
-        lblImage.setHorizontalAlignment(SwingConstants.CENTER);
-        lblImage.setOpaque(true);
-        lblImage.setBackground(new Color(0xE8E5DF));
+        JLabel lblImage = createImageLabel(item.getImagePath(), 360, 175);
         card.add(lblImage, BorderLayout.NORTH);
 
         JPanel body = new JPanel(new GridLayout(4, 1, 0, 6));
@@ -1346,6 +1464,11 @@ public class CustomerForm extends JFrame {
         // Track unique sellers for the subtitle text
         ArrayList<String> uniqueSellers = new ArrayList<>();
 
+        // Put all cart rows inside a scrollable panel so long carts never clip off-screen
+        JPanel cartRowsPanel = new JPanel();
+        cartRowsPanel.setLayout(new BoxLayout(cartRowsPanel, BoxLayout.Y_AXIS));
+        cartRowsPanel.setOpaque(false);
+
         // Loop directly through customer.cart (each Item already holds its own quantity)
         for (int i = 0; i < customer.cart.size(); i++) {
             Item item = customer.cart.get(i);
@@ -1366,11 +1489,7 @@ public class CustomerForm extends JFrame {
             JPanel left = new JPanel(new BorderLayout(15, 0));
             left.setOpaque(false);
 
-            Image scaled = new ImageIcon(item.getImagePath()).getImage().getScaledInstance(80, 70, Image.SCALE_SMOOTH);
-            JLabel lblImg = new JLabel(new ImageIcon(scaled));
-            lblImg.setPreferredSize(new Dimension(80, 70));
-            lblImg.setOpaque(true);
-            lblImg.setBackground(new Color(0xE8E5DF));
+            JLabel lblImg = createImageLabel(item.getImagePath(), 80, 70);
 
             JPanel info = new JPanel(new GridLayout(4, 1, 0, 2));
             info.setOpaque(false);
@@ -1383,9 +1502,22 @@ public class CustomerForm extends JFrame {
             lblSeller.setFont(new Font("SansSerif", Font.PLAIN, 11));
             lblSeller.setForeground(new Color(0xB8C0D6));
 
-            JLabel lblStock = new JLabel("In stock");
+            // Show live stock status for this item in the cart
+            int availableStock = getAvailableStock(item.getName(), item.getSeller());
+            String stockLabelText;
+            Color stockLabelColor = new Color(0xB8C0D6);
+            if (availableStock == -1) {
+                stockLabelText = "Unavailable (please remove)";
+                stockLabelColor = new Color(0xF87171);
+            } else if (availableStock == 0) {
+                stockLabelText = "Out of stock";
+                stockLabelColor = new Color(0xF87171);
+            } else {
+                stockLabelText = "In stock (" + availableStock + ")";
+            }
+            JLabel lblStock = new JLabel(stockLabelText);
             lblStock.setFont(new Font("SansSerif", Font.PLAIN, 10));
-            lblStock.setForeground(new Color(0xB8C0D6));
+            lblStock.setForeground(stockLabelColor);
 
             JButton btnRemove = new JButton("Remove");
             btnRemove.setFont(new Font("SansSerif", Font.PLAIN, 10));
@@ -1436,7 +1568,11 @@ public class CustomerForm extends JFrame {
             btnPlus.addActionListener(e -> {
                 // Check available stock before increasing quantity
                 int stock = getAvailableStock(item.getName(), item.getSeller());
-                if (stock >= 0 && item.getQuantity() >= stock) {
+                if (stock == -1) {
+                    JOptionPane.showMessageDialog(this, "This product is no longer available.");
+                    return;
+                }
+                if (item.getQuantity() >= stock) {
                     JOptionPane.showMessageDialog(this, "Cannot add more. Only " + stock + " in stock.");
                     return;
                 }
@@ -1458,8 +1594,16 @@ public class CustomerForm extends JFrame {
 
             row.add(left, BorderLayout.WEST);
             row.add(right, BorderLayout.EAST);
-            OrderedItems.add(row);
+            cartRowsPanel.add(row);
         }
+
+        JScrollPane cartScroll = new JScrollPane(cartRowsPanel);
+        cartScroll.setBorder(null);
+        cartScroll.setOpaque(false);
+        cartScroll.getViewport().setOpaque(false);
+        cartScroll.getVerticalScrollBar().setUnitIncrement(16);
+        cartScroll.setPreferredSize(new Dimension(0, 420));
+        OrderedItems.add(cartScroll);
 
         int totalItems = customer.getTotalCartItems();
         double subtotal = customer.getCartSubtotal();
