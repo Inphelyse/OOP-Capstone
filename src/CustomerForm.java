@@ -48,6 +48,7 @@ public class CustomerForm extends JFrame {
 
     private String attachedFileName = "None";
     private String selectedOrderId = "";
+    private boolean isSearchFiltered = false;
 
     public CustomerForm(CustomerClass customer) {
         setContentPane(pnlMain);
@@ -210,13 +211,21 @@ public class CustomerForm extends JFrame {
             }
         });
 
+        // Search only runs when clicking the Search button or pressing Enter
         btnSearch.addActionListener(e -> runSearch(customer));
         txtSearch.addActionListener(e -> runSearch(customer));
 
+        // Auto-reload all products only when the user clears a previous search
         txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { runSearch(customer); }
-            public void removeUpdate(DocumentEvent e) { runSearch(customer); }
-            public void changedUpdate(DocumentEvent e) { runSearch(customer); }
+            public void insertUpdate(DocumentEvent e) { }
+            public void changedUpdate(DocumentEvent e) { }
+
+            public void removeUpdate(DocumentEvent e) {
+                if (txtSearch.getText().trim().isEmpty() && isSearchFiltered) {
+                    isSearchFiltered = false;
+                    loadProducts(customer, "");
+                }
+            }
         });
     }
 
@@ -225,6 +234,7 @@ public class CustomerForm extends JFrame {
         if (text.equals("Search products or sellers")) {
             text = "";
         }
+        isSearchFiltered = !text.isEmpty();
         loadProducts(customer, text);
     }
 
@@ -1623,7 +1633,7 @@ public class CustomerForm extends JFrame {
         lblSubtotalVal.setText(String.format("$%.2f", subtotal));
         lblShippingVal.setText(String.format("$%.2f", shipping));
         lblTotalVal.setText(String.format("$%.2f", grandTotal));
-
+        new javax.swing.JTextField();
         updateCartBadges(customer);
 
         OrderedItems.revalidate();
