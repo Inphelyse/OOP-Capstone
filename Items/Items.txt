@@ -1,2 +1,3 @@
-Pictures\nico.png|nico|Shinya Tamaki|67|5
-Pictures\nigga.png|nigga|Shinya Tamaki|7879879|89
+Pictures\tishoe.jpg|tishoe|Seller1|45|0
+Pictures\Wireless_Bluetooth_Headphones.jpg|Wireless Bluetooth Headphones|JP Magdasal|999|48
+Pictures\hello.png|hello|JP Magdasal|15|78
