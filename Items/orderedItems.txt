@@ -1,2 +1,5 @@
 AB-31546|Nico Carato|Cebu City|JP Magdasal|Wireless Bluetooth Headphones|Pictures\Wireless_Bluetooth_Headphones.jpg|999.0|1|Delivered
 AB-72523|Nico Carato|Cebu City|JP Magdasal|Wireless Bluetooth Headphones|Pictures\Wireless_Bluetooth_Headphones.jpg|999.0|2|Delivered
+AB-36378|Nico Carato|Cebu City|JP Magdasal|Wireless Bluetooth Headphones|Pictures\Wireless_Bluetooth_Headphones.jpg|999.0|1|Pending
+AB-18346|Nico Carato|Cebu City|JP Magdasal|Wireless Bluetooth Headphones|Pictures\Wireless_Bluetooth_Headphones.jpg|999.0|5|Pending
+AB-18346|Nico Carato|Cebu City|JP Magdasal|hello|Pictures\hello.png|15.0|4|Pending
