@@ -40,7 +40,7 @@
                 <properties>
                   <font name="Segoe UI" size="28" style="1"/>
                   <foreground color="-1"/>
-                  <text value="SignUp"/>
+                  <text value="Create an account"/>
                 </properties>
               </component>
             </children>
@@ -392,7 +392,7 @@
                   <font name="Segoe UI" size="14" style="1"/>
                   <foreground color="-14800310"/>
                   <opaque value="true"/>
-                  <text value="SignUp"/>
+                  <text value="Sign up"/>
                 </properties>
               </component>
               <hspacer id="c2539">
@@ -421,7 +421,7 @@
                   <font name="Segoe UI" size="12" style="1"/>
                   <foreground color="-7358242"/>
                   <margin top="0" left="4" bottom="0" right="0"/>
-                  <text value="Sign In"/>
+                  <text value="Log in"/>
                 </properties>
               </component>
               <grid id="cdb48" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
@@ -489,7 +489,7 @@
               <font name="Segoe UI" size="14" style="1"/>
               <foreground color="-14800310"/>
               <opaque value="true"/>
-              <text value="SignIn"/>
+              <text value="Log in"/>
             </properties>
           </component>
           <grid id="7a3f1" layout-manager="GridLayoutManager" row-count="1" column-count="4" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="-1">

@@ -2825,7 +2825,7 @@
                                 <properties>
                                   <font name="Segoe UI" size="12" style="0"/>
                                   <foreground color="-1643277"/>
-                                  <text value="Nico Carato"/>
+                                  <text value="Anonymous"/>
                                 </properties>
                               </component>
                               <component id="8459c" class="javax.swing.JLabel">
