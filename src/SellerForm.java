@@ -320,8 +320,44 @@ public class SellerForm extends JFrame {
                         "Please complete all product details!"
                 );
 
+
                 return;
             }
+// check if the input value is valid and it is greater than 0;
+            double price;
+            int quantity;
+
+            try {
+                price = Double.parseDouble(priceText.getText().trim());
+                quantity = Integer.parseInt(stockQuantityText.getText().trim());
+
+                // Check if price is positive
+                if (price <= 0) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Price must be greater than 0!"
+                    );
+                    return;
+                }
+
+                // Check if quantity is not negative
+                if (quantity < 0) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Stock quantity cannot be negative!"
+                    );
+                    return;
+                }
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Price must be a valid number and quantity must be a whole number!"
+                );
+                return;
+            }
+
+
             // Check if no image was selected
             if (selectedImageFile == null) {
 
