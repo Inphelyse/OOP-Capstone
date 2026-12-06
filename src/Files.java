@@ -21,10 +21,6 @@ public class Files {
         createDefaultFile("seller", "Seller|JP Magdasal|22221111|09991112333|Cebu City");
         createDefaultFile("customer", "Customer|Nico Carato|11112222|09991152233|Cebu City");
         createDefaultFile("seller", "Seller|Shinya Tamaki|11111111|09991192233|Cebu City");
-
-//        // Create banned.txt without adding a default account
-//        new File("Persons/banned.txt");
-//        new File("Persons/removed.txt");
     }
 
     private static int ctr = 0;
@@ -248,33 +244,6 @@ public class Files {
 
 
     // ======== Banning =======//
-
-    // This is
-//    public static void banAccount(String role, String[] account, String reason) throws IOException {
-//        ArrayList<String[]> accounts = readAccounts(role);
-//        ArrayList<String[]> banned = readAccounts("banned");
-//
-//        boolean flag = false;
-//
-//        for (int i = 0; i < accounts.size(); i++) {String[] parts = accounts.get(i);
-//            if (parts[0].equals(role) && parts[1].equals(account[1]) && parts[2].equals(account[2])) {
-//                String[] bannedAccount = {parts[0], parts[1], parts[2], parts[3], parts[4], reason};
-//                banned.add(bannedAccount);
-//                accounts.remove(i);
-//                flag = true;
-//                break;
-//            }
-//        }
-//
-//        if (!flag) {
-//
-//            throw new IOException("Account not found.");
-//        }
-//
-//        // Save the banned account first
-//        writeAccounts("banned", banned);
-//        writeAccounts(role, accounts);
-//    }
     public static void banAccount(String role, String[] account, String reason) throws IOException {
         ArrayList<String[]> accounts = readAccounts(role);
         ArrayList<String[]> banned = readAccounts("banned");
@@ -305,33 +274,6 @@ public class Files {
     }
 
     // Restore a banned account to its original role file
-//    public static void unbanAccount(String role, String username) throws IOException {
-//        ArrayList<String[]> banned = readAccounts("banned");
-//        ArrayList<String[]> accounts = readAccounts(role);
-//
-//        boolean found = false;
-//
-//        for (int i = 0; i < banned.size(); i++) {
-//            String[] parts = banned.get(i);
-//            if (parts[0].equals(role) && parts[1].equals(username)) {
-//                System.out.println("restore" + i);
-//                String[] restored = {parts[0], parts[1], parts[2], parts[3], parts[4]};
-//                accounts.add(restored);
-//                banned.remove(i);
-//                found = true;
-//                break;
-//            }
-//        }
-//
-//        if (!found) {
-//            throw new IOException("Banned account not found.");
-//        }
-//
-//        System.out.println("Unban success");
-//
-//        writeAccounts(role, accounts);
-//        writeAccounts("banned", banned);
-//    }
     public static void unbanAccount(String role, String username) throws IOException {
         ArrayList<String[]> banned = readAccounts("banned");
 

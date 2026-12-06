@@ -133,11 +133,11 @@ public class BossStore extends JFrame{
     private void signUp() {
         // Getting the inputted text in the panel and storing it
         // Getting the inputted text in the panel and storing it
-        String username = signUpUsernameField.getText();
-        String password = signUpPasswordField.getText();
+        String username = signUpUsernameField.getText().trim();
+        String password = signUpPasswordField.getText().trim();
         String confirmPass = signUpConfirmPasswordField.getText();
         String phoneNumString = signUpPhoneField.getText().trim();
-        String address = signUpAddressField.getText();
+        String address = signUpAddressField.getText().trim();
         boolean flagPhone = true;
 
         // Check if phoneNum is a number

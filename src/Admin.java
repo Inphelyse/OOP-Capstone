@@ -901,31 +901,6 @@ public class Admin extends JFrame {
 
 
     //==========Banning and unbanning funxtions============//
-
-    // Generating Tables for Customer, Seller, and Courier ()
-//    private void generateTable() {
-//        String[] columns = {"Role", "Name", "Password", "Number", "Location"};
-//        System.out.println("generate");
-//
-//        DefaultTableModel customerModel = new DefaultTableModel(columns, 0);
-//        DefaultTableModel sellerModel = new DefaultTableModel(columns, 0);
-//        DefaultTableModel courierModel = new DefaultTableModel(columns, 0);
-//
-//        // This
-//        for (int i = 0; i < customer.size(); i++) {
-//            customerModel.addRow(customer.get(i));
-//        }
-//        for (int i = 0; i < seller.size(); i++) {
-//            sellerModel.addRow(seller.get(i));
-//        }
-//        for (int i = 0; i < couriers.size(); i++) {
-//            courierModel.addRow(couriers.get(i));
-//        }
-//
-//        customerAccountsTable.setModel(customerModel);
-//        sellerAccountsTable.setModel(sellerModel);
-//        courierAccountsTable.setModel(courierModel);
-//    }
     private void generateTable() {
         String[] columns = {"Role", "Name", "Number", "Location", "Status"};
 
