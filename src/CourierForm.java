@@ -1,6 +1,8 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.io.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +26,7 @@ public class CourierForm extends JFrame {
     private JComboBox<String> DeliveryStatusCmb;
     private JLabel accountType;
     private JLabel greetUsername;
+    private JLabel date;
 
     private final List<Delivery> active = new ArrayList<>();
     private final List<Delivery> history = new ArrayList<>();
@@ -32,6 +35,7 @@ public class CourierForm extends JFrame {
     public CourierForm(String username, String _accountType) {
         accountType.setText(username + " (" + _accountType + ")");
         greetUsername.setText("Hello, " + username);
+        date.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy")));
 
         DeliveriesBtn.addActionListener(e -> showPage("deliveries"));
         HistoryBtn.addActionListener(e -> showPage("history"));

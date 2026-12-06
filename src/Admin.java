@@ -471,25 +471,33 @@ public class Admin extends JFrame {
                             continue;
                         }
 
+                        double price;
+                        int lineQty = 1;
                         try {
-                            total += Double.parseDouble(parts[4].trim());
+                            price = Double.parseDouble(parts[4].trim());
+                            // Support new 6-column format (with quantity) and old 5-column lines
+                            if (parts.length >= 6) {
+                                lineQty = Integer.parseInt(parts[5].trim());
+                            }
+                            total += price * lineQty;
                         } catch (NumberFormatException e) {
                             continue;
                         }
 
-                        // If the item is already in the table then only add 1 to the quantity
+                        // If the item (same name & seller) is already in the table, add to its quantity
                         boolean found = false;
                         for (int i = 0; i < model.getRowCount(); i++) {
-                            if (model.getValueAt(i, 0).toString().equals(parts[2])) {
+                            if (model.getValueAt(i, 0).toString().equals(parts[2])
+                                    && model.getValueAt(i, 1).toString().equals(parts[3])) {
                                 int qty = Integer.parseInt(model.getValueAt(i, 3).toString());
-                                model.setValueAt(qty + 1, i, 3);
+                                model.setValueAt(qty + lineQty, i, 3);
                                 found = true;
                                 break;
                             }
                         }
 
                         if (!found) {
-                            model.addRow(new Object[]{parts[2], parts[3], "$" + parts[4], 1});
+                            model.addRow(new Object[]{parts[2], parts[3], "$" + parts[4], lineQty});
                         }
                     }
                 } catch (IOException e) {
