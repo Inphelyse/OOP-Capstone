@@ -152,13 +152,14 @@ public class BossStore extends JFrame{
             JOptionPane.showMessageDialog(logInPanel, "Please enter a username");
         } else if(Files.findAccount(username) != null) {
             JOptionPane.showMessageDialog(logInPanel, "Username already exist");
-        } else if(Files.findPhoneNum(Integer.parseInt(phoneNumString))) {
-            JOptionPane.showMessageDialog(logInPanel, "Phone number already taken");
         } else if (phoneNumString.isEmpty()) {
             JOptionPane.showMessageDialog(logInPanel, "Please enter phone number");
         } else if (phoneNumString.length() < 7 || phoneNumString.length() > 15 || !flagPhone) {
             JOptionPane.showMessageDialog(logInPanel, "Enter valid phone number");
             signUpPhoneField.setText("");
+        // Sayop ari
+        } else if (Files.findPhoneNum(phoneNumString)) {
+            JOptionPane.showMessageDialog(logInPanel, "Phone number already taken");
         } else if (password.isEmpty()) {
             JOptionPane.showMessageDialog(logInPanel, "Please enter a password");
         } else if (password.length() < 8) {

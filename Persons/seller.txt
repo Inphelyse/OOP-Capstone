@@ -1,7 +1,0 @@
-Seller|JP Magdasal|22221111|09991112233|Cebu City
-Seller|JP Magdasal1|22221111|09991112233|Cebu City
-Seller|JP Magdasal2|22221111|09991112233|Cebu City
-Seller|JP Magdasal3|22221111|09991112233|Cebu City
-
-Seller|JP Magdasal|22221111|09991112333|Cebu City
-Seller|Shinya Tamaki|11111111|09991192233|Cebu City

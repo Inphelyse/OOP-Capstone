@@ -676,7 +676,7 @@ public class CustomerForm extends JFrame {
                 File reportFile = new File(folder, "Feedbacks_Report.txt");
                 BufferedWriter bw = new BufferedWriter(new FileWriter(reportFile, true));
 
-                String line = type + "|"
+                String line = type + "|" + "Customer|"
                         + customer.getName() + "|"
                         + customer.getPhoneNum() + "|"
                         + category + "|"
@@ -850,7 +850,7 @@ public class CustomerForm extends JFrame {
             if (st.equalsIgnoreCase("Delivered")) {
                 progress = 100;
                 currentStatus = "Delivered";
-            } else if (st.equalsIgnoreCase("In transit") || st.equalsIgnoreCase("To be delivered")) {
+            } else if (st.equalsIgnoreCase("In transit") || st.equalsIgnoreCase("To be delivered") || st.equalsIgnoreCase("Shipping")) {
                 if (progress < 75) progress = 75;
                 currentStatus = "In transit";
             } else if (st.equalsIgnoreCase("To be grabbed")) {
@@ -1140,11 +1140,19 @@ public class CustomerForm extends JFrame {
         priceRow.add(lblStock, BorderLayout.EAST);
 
         JButton btnAdd = new JButton("Add to cart");
+        btnAdd.setUI(new javax.swing.plaf.basic.BasicButtonUI());
         btnAdd.setBackground(new Color(0xF5A623));
         btnAdd.setForeground(new Color(0x1A202C));
         btnAdd.setFont(new Font("SansSerif", Font.BOLD, 13));
         btnAdd.setFocusPainted(false);
-        btnAdd.setBorderPainted(false);
+        btnAdd.setOpaque(true);
+        btnAdd.setContentAreaFilled(true);
+        btnAdd.setBorderPainted(true);
+        btnAdd.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnAdd.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(0xFFF4D6), 2),
+                BorderFactory.createEmptyBorder(8, 14, 8, 14)
+        ));
 
         Timer resetTimer = new Timer(2000, evt -> {
             btnAdd.setBackground(new Color(0xF5A623));
