@@ -130,66 +130,33 @@ public class BossStore extends JFrame{
         this.dispose();
     }
 
+    private final AccountFacade facade = new AccountFacade();
     private void signUp() {
         // Getting the inputted text in the panel and storing it
-        // Getting the inputted text in the panel and storing it
         String username = signUpUsernameField.getText().trim();
-        String password = signUpPasswordField.getText().trim();
+        String password = signUpPasswordField.getText();
         String confirmPass = signUpConfirmPasswordField.getText();
         String phoneNumString = signUpPhoneField.getText().trim();
         String address = signUpAddressField.getText().trim();
-        boolean flagPhone = true;
+        String type;
 
-        // Check if phoneNum is a number
-        for (int i = 0; i < phoneNumString.length(); i++) {
-            if (phoneNumString.charAt(i) < '0' || phoneNumString.charAt(i) > '9') {
-                flagPhone= false;
-                break;
-            }
+        if (customerRadioButton.isSelected()) {
+            type = "Customer";
+        } else if (sellerRadioButton.isSelected()) {
+            type = "Seller";
+        } else {
+            type = "Courier";
         }
 
-        if (username.isEmpty()) {
-            JOptionPane.showMessageDialog(logInPanel, "Please enter a username");
-        } else if(Files.findAccount(username) != null) {
-            JOptionPane.showMessageDialog(logInPanel, "Username already exist");
-        } else if (phoneNumString.isEmpty()) {
-            JOptionPane.showMessageDialog(logInPanel, "Please enter phone number");
-        } else if (phoneNumString.length() < 7 || phoneNumString.length() > 15 || !flagPhone) {
-            JOptionPane.showMessageDialog(logInPanel, "Enter valid phone number");
-            signUpPhoneField.setText("");
-        // Sayop ari
-        } else if (Files.findPhoneNum(phoneNumString)) {
-            JOptionPane.showMessageDialog(logInPanel, "Phone number already taken");
-        } else if (password.isEmpty()) {
-            JOptionPane.showMessageDialog(logInPanel, "Please enter a password");
-        } else if (password.length() < 8) {
-            JOptionPane.showMessageDialog(logInPanel, "Password must be at least 8 characters");
-        } else if (confirmPass.isEmpty()) {
-            JOptionPane.showMessageDialog(logInPanel, "Confirm password");
-        } else if (!confirmPass.equals(password)) {
-            JOptionPane.showMessageDialog(logInPanel, "Password do not match");
-            signUpConfirmPasswordField.setText("");
-        } else if (address.isEmpty()) {
-            JOptionPane.showMessageDialog(logInPanel, "Enter your address");
+        String error = facade.signUp(type, username, password, confirmPass, phoneNumString, address);
+        if (error != null) {
+            JOptionPane.showMessageDialog(logInPanel, error);
         } else {
-            Person p;
-            if (customerRadioButton.isSelected()) {
-              //  p = new CustomerClass(username, password, phoneNumString, address);
-                p = PersonFactory.createPerson("Customer", username, password, phoneNumString, address);
-
-            } else if(sellerRadioButton.isSelected()){
-                p = PersonFactory.createPerson("Seller", username, password, phoneNumString, address);
-            } else {
-                p = PersonFactory.createPerson("Courier", username, password, phoneNumString, address);
-            }
-
-            Files.saveAccount(p);
             JOptionPane.showMessageDialog(logInPanel, "Account created!");
             clearFields();
             signUpPanel.setVisible(false);
             logInPanel.setVisible(true);
         }
-
     }
 
     public static void showLogInPanel() {

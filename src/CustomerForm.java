@@ -1224,16 +1224,9 @@ public class CustomerForm extends JFrame {
 
         ArrayList<Item> uniqueItems = new ArrayList<>();
         ArrayList<Integer> quantities = new ArrayList<>();
-        ArrayList<String> uniqueSellers = new ArrayList<>();
-        double subtotal = 0.0;
 
         for (int i = 0; i < customer.cart.size(); i++) {
             Item cartItem = customer.cart.get(i);
-            subtotal += cartItem.getPrice();
-
-            if (!uniqueSellers.contains(cartItem.getSeller())) {
-                uniqueSellers.add(cartItem.getSeller());
-            }
 
             int foundIndex = -1;
             for (int j = 0; j < uniqueItems.size(); j++) {
@@ -1361,12 +1354,15 @@ public class CustomerForm extends JFrame {
             OrderedItems.add(row);
         }
 
-        int totalItems = customer.cart.size();
+        CartGroup cartTree = CartTreeBuilder.build(customer.getName(), customer.cart);
+        double subtotal = cartTree.getTotalPrice();
+        int totalItems = cartTree.getItemCount();
+        int sellerCount = cartTree.getChildren().size();
         double shipping = totalItems > 0 ? 5.00 : 0.00;
         double grandTotal = subtotal + shipping;
 
         JLabel lblSubtitle = (JLabel) MyCartPnl.getComponent(1);
-        lblSubtitle.setText(totalItems + " items from " + uniqueSellers.size() + " sellers. Review your items before checkout.");
+        lblSubtitle.setText(totalItems + " items from " + sellerCount + " sellers. Review your items before checkout.");
 
         JPanel orderSummaryPnl = (JPanel) MyCartPnl.getComponent(4);
         JLabel lblSubtotalText = (JLabel) orderSummaryPnl.getComponent(2);
