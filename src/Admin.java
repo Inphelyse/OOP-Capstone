@@ -395,14 +395,17 @@ public class Admin extends JFrame {
         reportAndFeedbackSortAccountType.addActionListener(e -> showReports());
 
 
-
-
         SubmissionsTbl.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showSelectedReport();
             }
         });
         markResolvedButton.addActionListener(e -> markReportResolved());
+
+        // Search courier actions
+        searchCourierAccountButton.addActionListener(e -> searchCourier());
+        searchCourierAccount.addActionListener(e -> searchCourier());
+        sortStatusCourierReports.addActionListener(e -> searchCourier());
 
         // ==== First loading ====
         showAccountCounts();
@@ -728,6 +731,53 @@ public class Admin extends JFrame {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
         }
+    }
+
+    //
+    private void searchCourier() {
+        filterAccounts("courier", couriers, searchCourierAccount.getText(), sortStatusCourierReports.getSelectedItem().toString());
+    }
+
+    // Same file that the CourierForm is using
+    private File ordersFile() {
+        File ordered = new File("Items/OrderedItems.txt");
+        if (ordered.exists()) {
+            return ordered;
+        }
+        return new File("Items/orderedItems.txt");
+    }
+
+    // The delivered items in the courier page
+    // The orders do not save which courier delivered them. If a 10th col (courier name) is added later then
+    // this will show only the deliveries of the selected courier if wala (none) then all delivered orders are shown
+    private void showCourierDeliveries() {
+        DefaultTableModel model = makeModel(new String[]{"Order", "Item", "Drop-off", "Qty"});
+        int row = courierAccountsTable.getSelectedRow();
+
+        if (row >= 0 && row < couriers.size()) {
+            String courierName = couriers.get(row)[1];
+            File file = ordersFile();
+
+            if (file.exists()) {
+                try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        String[] parts = line.split("\\|", -1);
+                        if (parts.length < 9 || !parts[8].trim().equalsIgnoreCase("Delivered")) {
+                            continue;
+                        }
+                        if (parts.length >= 10 && !parts[9].trim().isEmpty() && !parts[9].trim().equalsIgnoreCase(courierName)) {
+                            continue;
+                        }
+
+                        model.addRow(new Object[]{parts[0], parts[4], parts[2], parts[7]});
+                    }
+                } catch (IOException e) {
+                    JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+                }
+            }
+        }
+        deliveredItemsTable.setModel(model);
     }
 
     private void showSelectedCourier() {

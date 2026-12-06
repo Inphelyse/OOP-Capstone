@@ -291,6 +291,12 @@ public class Files {
 
                 banned.add(bannedAccount);
                 writeAccounts("banned", banned);
+
+                if (role.equalsIgnoreCase("Seller")) {
+                    hideSellerItems(parts[1]);
+                }
+
+
                 return;
             }
         }
@@ -334,6 +340,12 @@ public class Files {
             if (parts[0].equalsIgnoreCase(role) && parts[1].equals(username)) {
                 banned.remove(i);
                 writeAccounts("banned", banned);
+
+                //the unbanned seller's products come back to the shop
+                if (role.equalsIgnoreCase("Seller")) {
+                    restoreSellerItems(username);
+                }
+
                 return;
             }
         }
@@ -484,7 +496,11 @@ public class Files {
                         report[i] = "";
                     }
                 }
-//updatesa
+
+                //a report that was just submitted has no status yet so it starts as "New"
+                if (report[9].trim().isEmpty()) {
+                    report[9] = "New";
+                }
 
                 reports.add(report);
             }
@@ -507,11 +523,103 @@ public class Files {
         }
     }
 
-    // This reads the history.txt. Every row is action|username|role|admin|date and time
+    // This reads the history.txt
     public static ArrayList<String[]> readHistory() throws IOException {
-        return null;
+        ArrayList<String[]> history = new ArrayList<>();
+        File file = new File("Persons/history.txt");
+        // No history yet
+        if (!file.exists()) {
+            return history;
+        }
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split("\\|", -1);
+
+                if (parts.length >= 5) {
+                    history.add(parts);
+                }
+            }
+        }
+        return history;
     }
 
     public static void createDirectories(Path pictureFolder) {
+    }
+
+    // (Log in panel/BossStore) This gets the reason why an account was banned, it can be used in the log in to show the reason
+    public static String getBanReason(String username) {
+        try {
+            ArrayList<String[]> banned = readAccounts("banned");
+
+            for (int i = 0; i < banned.size(); i++) {
+                String[] parts = banned.get(i);
+
+                if (parts[1].equals(username) && parts.length >= 6) {
+                    return parts[5];
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Could not read the ban reason");
+        }
+        return "No reason saved";
+    }
+
+    // Moves all the products of a banned seller from Itemss.txt to HiddenItems.txt ;<
+    // the customer shop only reads Items.txt so the products disappear from the shop
+    public static void hideSellerItems(String seller) throws IOException {
+        System.out.println("hide test");
+        moveSellerItems(seller, new File("Items/Items.txt"), new File("Items/HiddenItems.txt"));
+    }
+
+    // moves the products of an unbanned seller from HiddenItems.txt back to Items.txt
+    public static void restoreSellerItems(String seller) throws IOException {
+        moveSellerItems(seller, new File("Items/HiddenItems.txt"), new File("Items/Items.txt"));
+    }
+
+    // line format is imagePath|name|seller|price|quantity
+    private static void moveSellerItems(String seller, File from, File to) throws IOException {
+        System.out.println("moving");
+        if (!from.exists()) {
+            return;
+        }
+
+        ArrayList<String> keep = new ArrayList<>();
+        ArrayList<String> move = new ArrayList<>();
+        // ArrayList<String> curr = new ArrayList<>();
+
+        try (BufferedReader br = new BufferedReader(new FileReader(from))) {
+            System.out.println("inside moving");
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split("\\|", -1);
+                if (parts.length >= 5 && parts[2].trim().equalsIgnoreCase(seller)) {
+                    move.add(line);
+                } else {
+                    keep.add(line);
+                }
+            }
+        }
+
+        if (move.isEmpty()) {
+            return;
+        }
+
+        if (to.getParentFile() != null) to.getParentFile().mkdirs();
+
+        // Writing to the destination first so nothing is lost if something fails
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(to, true))) {
+            for (int i = 0; i < move.size(); i++) {
+                bw.write(move.get(i));
+                bw.newLine();
+            }
+        }
+
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(from, false))) {
+            for (int i = 0; i < keep.size(); i++) {
+                bw.write(keep.get(i));
+                bw.newLine();
+            }
+        }
     }
 }
