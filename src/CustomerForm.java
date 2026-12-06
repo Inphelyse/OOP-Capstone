@@ -34,7 +34,6 @@ public class CustomerForm extends JFrame {
     private JPanel MyAccountPnl;
     private JButton btnEditProfile;
     private JButton btnEditAddress;
-    private JButton btnAddAddress;
     private JButton btnChangePassword;
     private JPanel ReportFeedbackPnl;
     private JRadioButton rbReportIssue;
@@ -49,6 +48,7 @@ public class CustomerForm extends JFrame {
 
     private String attachedFileName = "None";
     private String selectedOrderId = "";
+    private boolean isSearchFiltered = false;
 
     public CustomerForm(CustomerClass customer) {
         setContentPane(pnlMain);
@@ -74,7 +74,6 @@ public class CustomerForm extends JFrame {
         // 3. MY CART BUTTON
         btnMyCart.addActionListener(e -> {
             setActiveButton(btnMyCart);
-            saveCartToFile(customer);
             loadCartItems(customer);
             showPage("Cart");
         });
@@ -86,13 +85,18 @@ public class CustomerForm extends JFrame {
                 return;
             }
 
+            // Re-check stock and seller availability before placing the order
+            if (!validateCartBeforeCheckout(customer)) {
+                loadCartItems(customer);
+                return;
+            }
+
             String orderId = saveOrderToFile(customer);
             if (orderId.isEmpty()) {
                 return;
             }
 
             selectedOrderId = orderId;
-            customer.cart.clear();
             clearCartFile(customer);
             loadCartItems(customer);
             updateCartBadges(customer);
@@ -123,6 +127,7 @@ public class CustomerForm extends JFrame {
         });
 
         btnReport.addActionListener(e -> {
+            setActiveButton(null);
             loadReportReplyInfo(customer);
             showPage("ReportFeedback");
         });
@@ -206,13 +211,21 @@ public class CustomerForm extends JFrame {
             }
         });
 
+        // Search only runs when clicking the Search button or pressing Enter
         btnSearch.addActionListener(e -> runSearch(customer));
         txtSearch.addActionListener(e -> runSearch(customer));
 
+        // Auto-reload all products only when the user clears a previous search
         txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { runSearch(customer); }
-            public void removeUpdate(DocumentEvent e) { runSearch(customer); }
-            public void changedUpdate(DocumentEvent e) { runSearch(customer); }
+            public void insertUpdate(DocumentEvent e) { }
+            public void changedUpdate(DocumentEvent e) { }
+
+            public void removeUpdate(DocumentEvent e) {
+                if (txtSearch.getText().trim().isEmpty() && isSearchFiltered) {
+                    isSearchFiltered = false;
+                    loadProducts(customer, "");
+                }
+            }
         });
     }
 
@@ -221,6 +234,7 @@ public class CustomerForm extends JFrame {
         if (text.equals("Search products or sellers")) {
             text = "";
         }
+        isSearchFiltered = !text.isEmpty();
         loadProducts(customer, text);
     }
 
@@ -295,8 +309,16 @@ public class CustomerForm extends JFrame {
                     txtNewPass.setText("");
                     continue;
                 }
-                if (!newPass.isEmpty() && newPass.length() < 4) {
-                    JOptionPane.showMessageDialog(this, "New password must be at least 4 characters.");
+                if (!isValidPhoneNumber(newPhone)) {
+                    JOptionPane.showMessageDialog(this, "Please enter a valid phone number (7 to 15 digits).");
+                    continue;
+                }
+                if (!newName.equalsIgnoreCase(customer.getName()) && Files.findAccount(newName) != null) {
+                    JOptionPane.showMessageDialog(this, "That username is already taken.");
+                    continue;
+                }
+                if (!newPass.isEmpty() && newPass.length() < 8) {
+                    JOptionPane.showMessageDialog(this, "New password must be at least 8 characters.");
                     txtNewPass.setText("");
                     continue;
                 }
@@ -312,7 +334,7 @@ public class CustomerForm extends JFrame {
 
                 boolean saved = updateCustomerFile(oldName, customer);
                 updateOrderedItemsName(oldName, customer.getName());
-                saveCartToFile(customer);
+                saveCartToFile(customer, oldName);
                 loadAccountUI(customer);
                 loadReportReplyInfo(customer);
 
@@ -371,8 +393,8 @@ public class CustomerForm extends JFrame {
                     txtConfirm.setText("");
                     continue;
                 }
-                if (newPass.length() < 4) {
-                    JOptionPane.showMessageDialog(this, "New password must be at least 4 characters.");
+                if (newPass.length() < 8) {
+                    JOptionPane.showMessageDialog(this, "New password must be at least 8 characters.");
                     txtNew.setText("");
                     txtConfirm.setText("");
                     continue;
@@ -436,6 +458,10 @@ public class CustomerForm extends JFrame {
                 JOptionPane.showMessageDialog(this, "Do not use '|' in name or address.");
                 continue;
             }
+            if (!newName.equalsIgnoreCase(customer.getName()) && Files.findAccount(newName) != null) {
+                JOptionPane.showMessageDialog(this, "That username is already taken.");
+                continue;
+            }
 
             String oldName = customer.getName();
             customer.setName(newName);
@@ -444,8 +470,9 @@ public class CustomerForm extends JFrame {
 
             boolean saved = updateCustomerFile(oldName, customer);
             updateOrderedItemsName(oldName, customer.getName());
-            saveCartToFile(customer);
+            saveCartToFile(customer, oldName);
             loadAccountUI(customer);
+            loadReportReplyInfo(customer);
             if (saved) {
                 JOptionPane.showMessageDialog(this, "Shipping address updated in Persons/customer.txt!");
             }
@@ -519,8 +546,35 @@ public class CustomerForm extends JFrame {
         }
     }
 
+    // Checks that a phone number contains only digits and is 7 to 15 digits long
+    private boolean isValidPhoneNumber(String phone) {
+        if (phone.length() < 7 || phone.length() > 15) {
+            return false;
+        }
+        for (int i = 0; i < phone.length(); i++) {
+            char c = phone.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Uses Items/orderedItems.txt consistently across all forms (Seller, Courier, Admin, Customer)
+    private File getOrderedItemsFile() {
+        File lower = new File("Items/orderedItems.txt");
+        if (lower.exists()) {
+            return lower;
+        }
+        File upper = new File("Items/OrderedItems.txt");
+        if (upper.exists()) {
+            return upper;
+        }
+        return lower;
+    }
+
     private void updateOrderedItemsName(String oldName, String newName) {
-        File file = new File("Items/OrderedItems.txt");
+        File file = getOrderedItemsFile();
         if (!file.exists()) {
             return;
         }
@@ -658,7 +712,8 @@ public class CustomerForm extends JFrame {
             }
 
             String type = rbReportIssue.isSelected() ? "Report Issue" : "Feedback";
-            String category = cmbCategory.getSelectedItem().toString();
+            Object selectedCategory = cmbCategory.getSelectedItem();
+            String category = selectedCategory != null ? selectedCategory.toString() : "General";
             String relatedOrder = txtRelatedOrder.getText().trim();
             if (relatedOrder.isEmpty()) {
                 relatedOrder = "N/A";
@@ -691,6 +746,7 @@ public class CustomerForm extends JFrame {
 
                 JOptionPane.showMessageDialog(this, type + " submitted! Saved to FeedBack and Reports/Feedbacks_Report.txt");
 
+                txtRelatedOrder.setText("");
                 txtSubject.setText(subjectPlaceholder);
                 txtDetails.setText(detailsPlaceholder);
                 lblCharCount.setText("0 / 1,000 characters");
@@ -709,33 +765,73 @@ public class CustomerForm extends JFrame {
     }
 
     // =========================================================================
-    // 4. CHECKOUT: WRITE CART TO Items/OrderedItems.txt
+    // 4. CHECKOUT: VALIDATE CART & WRITE TO Items/orderedItems.txt
     // Format: orderId|customerName|address|seller|itemName|imagePath|price|qty|status
     // =========================================================================
-    private String saveOrderToFile(CustomerClass customer) {
-        String orderId = "AB-" + (int) (Math.random() * 90000 + 10000);
 
-        ArrayList<Item> uniqueItems = new ArrayList<>();
-        ArrayList<Integer> quantities = new ArrayList<>();
-
+    // Checks every cart item against Items/Items.txt before checkout
+    // (catches out-of-stock items or products whose seller was banned/removed)
+    private boolean validateCartBeforeCheckout(CustomerClass customer) {
         for (int i = 0; i < customer.cart.size(); i++) {
-            Item current = customer.cart.get(i);
-            int foundIndex = -1;
+            Item item = customer.cart.get(i);
+            int availableStock = getAvailableStock(item.getName(), item.getSeller());
 
-            for (int j = 0; j < uniqueItems.size(); j++) {
-                if (uniqueItems.get(j).getName().equals(current.getName())) {
-                    foundIndex = j;
-                    break;
-                }
+            if (availableStock == -1) {
+                JOptionPane.showMessageDialog(this,
+                        "\"" + item.getName() + "\" by " + item.getSeller()
+                                + " is no longer available.\nPlease remove it from your cart before checking out.");
+                return false;
             }
 
-            if (foundIndex == -1) {
-                uniqueItems.add(current);
-                quantities.add(1);
-            } else {
-                quantities.set(foundIndex, quantities.get(foundIndex) + 1);
+            if (availableStock == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "\"" + item.getName() + "\" is currently out of stock.\nPlease remove it from your cart.");
+                return false;
+            }
+
+            if (item.getQuantity() > availableStock) {
+                JOptionPane.showMessageDialog(this,
+                        "Not enough stock for \"" + item.getName() + "\".\n"
+                                + "Available: " + availableStock + " | In your cart: " + item.getQuantity()
+                                + "\nPlease lower the quantity before checking out.");
+                return false;
             }
         }
+        return true;
+    }
+
+    // Generates a random AB-XXXXX order ID that does not already exist in orderedItems.txt
+    private String generateUniqueOrderId() {
+        ArrayList<String> existingIds = new ArrayList<>();
+        File orderFile = getOrderedItemsFile();
+
+        if (orderFile.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(orderFile))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (line.trim().isEmpty()) {
+                        continue;
+                    }
+                    String[] parts = line.split("\\|");
+                    if (parts.length > 0 && !existingIds.contains(parts[0].trim())) {
+                        existingIds.add(parts[0].trim());
+                    }
+                }
+            } catch (IOException e) {
+                // If reading fails, still fall back to a random ID below
+            }
+        }
+
+        String orderId;
+        do {
+            orderId = "AB-" + (int) (Math.random() * 90000 + 10000);
+        } while (existingIds.contains(orderId));
+
+        return orderId;
+    }
+
+    private String saveOrderToFile(CustomerClass customer) {
+        String orderId = generateUniqueOrderId();
 
         try {
             File itemsDir = new File("Items");
@@ -743,10 +839,11 @@ public class CustomerForm extends JFrame {
                 itemsDir.mkdirs();
             }
 
-            BufferedWriter bw = new BufferedWriter(new FileWriter("Items/OrderedItems.txt", true));
-            for (int i = 0; i < uniqueItems.size(); i++) {
-                Item item = uniqueItems.get(i);
-                int qty = quantities.get(i);
+            // Each Item in customer.cart is already unique and holds its own quantity
+            File orderFile = getOrderedItemsFile();
+            BufferedWriter bw = new BufferedWriter(new FileWriter(orderFile, true));
+            for (int i = 0; i < customer.cart.size(); i++) {
+                Item item = customer.cart.get(i);
 
                 String line = orderId + "|"
                         + customer.getName() + "|"
@@ -755,7 +852,7 @@ public class CustomerForm extends JFrame {
                         + item.getName() + "|"
                         + item.getImagePath() + "|"
                         + item.getPrice() + "|"
-                        + qty + "|"
+                        + item.getQuantity() + "|"
                         + "Pending";
 
                 bw.write(line);
@@ -764,7 +861,7 @@ public class CustomerForm extends JFrame {
             bw.close();
             return orderId;
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Error saving order to Items/OrderedItems.txt: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error saving order to Items/orderedItems.txt: " + e.getMessage());
             return "";
         }
     }
@@ -777,7 +874,7 @@ public class CustomerForm extends JFrame {
         ArrayList<String> orderIds = new ArrayList<>();
 
         try {
-            File file = new File("Items/OrderedItems.txt");
+            File file = getOrderedItemsFile();
             if (file.exists()) {
                 BufferedReader br = new BufferedReader(new FileReader(file));
                 String line;
@@ -797,7 +894,7 @@ public class CustomerForm extends JFrame {
                 br.close();
             }
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Error reading Items/OrderedItems.txt: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error reading Items/orderedItems.txt: " + e.getMessage());
         }
 
         JLabel lblOrderSub = (JLabel) TrackOrderPnl.getComponent(1);
@@ -816,6 +913,9 @@ public class CustomerForm extends JFrame {
             lblStatusText.setText("Order something from the Shop first.");
             orderProgressBar.setValue(0);
             orderProgressBar.setString("0%");
+            updatesCard.removeAll();
+            TrackOrderPnl.revalidate();
+            TrackOrderPnl.repaint();
             return;
         }
 
@@ -837,7 +937,7 @@ public class CustomerForm extends JFrame {
                     subtotal += price * qty;
                     totalQty += qty;
                 } catch (NumberFormatException ex) {
-                    JOptionPane.showMessageDialog(this, "Bad number format in OrderedItems.txt for order " + selectedOrderId);
+                    JOptionPane.showMessageDialog(this, "Bad number format in orderedItems.txt for order " + selectedOrderId);
                 }
             }
         }
@@ -845,20 +945,29 @@ public class CustomerForm extends JFrame {
         int progress = 25;
         String currentStatus = "Pending";
 
+        // Pick the highest status stage reached across the items in this order
         for (int i = 0; i < currentOrder.size(); i++) {
             String st = currentOrder.get(i)[8].trim();
+            int itemProgress = 25;
+            String itemStatus = "Pending";
+
             if (st.equalsIgnoreCase("Delivered")) {
-                progress = 100;
-                currentStatus = "Delivered";
+                itemProgress = 100;
+                itemStatus = "Delivered";
             } else if (st.equalsIgnoreCase("In transit") || st.equalsIgnoreCase("To be delivered") || st.equalsIgnoreCase("Shipping")) {
-                if (progress < 75) progress = 75;
-                currentStatus = "In transit";
+                itemProgress = 75;
+                itemStatus = "In transit";
             } else if (st.equalsIgnoreCase("To be grabbed")) {
-                if (progress < 75) progress = 75;
-                currentStatus = "To be grabbed";
-            } else if (st.equalsIgnoreCase("Accepted")) {
-                if (progress < 50) progress = 50;
-                currentStatus = "Accepted by seller (Packed)";
+                itemProgress = 75;
+                itemStatus = "To be grabbed";
+            } else if (st.equalsIgnoreCase("Accepted") || st.equalsIgnoreCase("Approved")) {
+                itemProgress = 50;
+                itemStatus = "Approved by seller (Packed)";
+            }
+
+            if (itemProgress > progress) {
+                progress = itemProgress;
+                currentStatus = itemStatus;
             }
         }
 
@@ -890,10 +999,15 @@ public class CustomerForm extends JFrame {
         lblStep4.setForeground(progress >= 100 ? gold : muted);
 
         updatesCard.removeAll();
-        updatesCard.setLayout(new BoxLayout(updatesCard, BoxLayout.Y_AXIS));
+        updatesCard.setLayout(new BorderLayout(0, 8));
+
+        // Top section: order selector (scrollable horizontally if there are many orders)
+        JPanel topSection = new JPanel();
+        topSection.setLayout(new BoxLayout(topSection, BoxLayout.Y_AXIS));
+        topSection.setOpaque(false);
 
         if (orderIds.size() > 1) {
-            JPanel switchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            JPanel switchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
             switchRow.setOpaque(false);
             JLabel lblPick = new JLabel("Select order:");
             lblPick.setForeground(Color.WHITE);
@@ -917,14 +1031,30 @@ public class CustomerForm extends JFrame {
                 });
                 switchRow.add(btnOrd);
             }
-            updatesCard.add(switchRow);
+
+            JScrollPane switchScroll = new JScrollPane(switchRow,
+                    JScrollPane.VERTICAL_SCROLLBAR_NEVER,
+                    JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            switchScroll.setBorder(null);
+            switchScroll.setOpaque(false);
+            switchScroll.getViewport().setOpaque(false);
+            switchScroll.setPreferredSize(new Dimension(0, 44));
+            topSection.add(switchScroll);
         }
 
         JLabel title = new JLabel("Order items & status");
         title.setFont(new Font("SansSerif", Font.BOLD, 16));
         title.setForeground(Color.WHITE);
-        title.setBorder(BorderFactory.createEmptyBorder(8, 0, 4, 0));
-        updatesCard.add(title);
+        title.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        topSection.add(title);
+
+        updatesCard.add(topSection, BorderLayout.NORTH);
+
+        // Center section: scrollable list of items in the selected order
+        JPanel itemsListPnl = new JPanel();
+        itemsListPnl.setLayout(new BoxLayout(itemsListPnl, BoxLayout.Y_AXIS));
+        itemsListPnl.setOpaque(false);
 
         for (int i = 0; i < currentOrder.size(); i++) {
             String[] row = currentOrder.get(i);
@@ -933,8 +1063,16 @@ public class CustomerForm extends JFrame {
             itemLbl.setFont(new Font("SansSerif", Font.PLAIN, 12));
             itemLbl.setForeground(gold);
             itemLbl.setBorder(BorderFactory.createEmptyBorder(4, 0, 2, 0));
-            updatesCard.add(itemLbl);
+            itemsListPnl.add(itemLbl);
         }
+
+        JScrollPane updatesScroll = new JScrollPane(itemsListPnl);
+        updatesScroll.setBorder(null);
+        updatesScroll.setOpaque(false);
+        updatesScroll.getViewport().setOpaque(false);
+        updatesScroll.getVerticalScrollBar().setUnitIncrement(12);
+        updatesScroll.setPreferredSize(new Dimension(0, 180));
+        updatesCard.add(updatesScroll, BorderLayout.CENTER);
 
         JLabel lblTracking = (JLabel) shipmentCard.getComponent(3);
         lblTracking.setText("ParcelPost · " + selectedOrderId);
@@ -954,7 +1092,7 @@ public class CustomerForm extends JFrame {
 
     // =========================================================================
     // 6. PER-CUSTOMER CART SAVE / LOAD / CLEAR (Items/CustomerCart.txt)
-    // Format: customerName|imagePath|itemName|seller|price
+    // Format: customerName|imagePath|itemName|seller|price|quantity
     // =========================================================================
     private void loadCartFromFile(CustomerClass customer) {
         File file = new File("Items/CustomerCart.txt");
@@ -973,15 +1111,29 @@ public class CustomerForm extends JFrame {
                 String[] parts = line.split("\\|");
                 if (parts.length >= 5 && parts[0].trim().equalsIgnoreCase(customer.getName().trim())) {
                     try {
-                        Item item = new Item(
-                                parts[1].trim(),
-                                parts[2].trim(),
-                                parts[3].trim(),
-                                Double.parseDouble(parts[4].trim())
-                        );
-                        customer.cart.add(item);
+                        String imagePath = parts[1].trim();
+                        String itemName = parts[2].trim();
+                        String seller = parts[3].trim();
+                        double price = Double.parseDouble(parts[4].trim());
+
+                        // Support both new 6-column format (with quantity) and old 5-column lines
+                        int qty = 1;
+                        if (parts.length >= 6) {
+                            qty = Integer.parseInt(parts[5].trim());
+                            if (qty < 1) {
+                                qty = 1;
+                            }
+                        }
+
+                        // If an older file has duplicate lines for the same item, merge their quantities
+                        Item existing = customer.findCartItem(itemName, seller);
+                        if (existing != null) {
+                            existing.setQuantity(existing.getQuantity() + qty);
+                        } else {
+                            customer.cart.add(new Item(imagePath, itemName, seller, price, qty));
+                        }
                     } catch (NumberFormatException ex) {
-                        JOptionPane.showMessageDialog(this, "Skipping invalid price in CustomerCart.txt: " + parts[4].trim());
+                        JOptionPane.showMessageDialog(this, "Skipping invalid cart entry in CustomerCart.txt: " + line);
                     }
                 }
             }
@@ -991,7 +1143,13 @@ public class CustomerForm extends JFrame {
         }
     }
 
+    // Convenience overload when the customer's name did not change
     private void saveCartToFile(CustomerClass customer) {
+        saveCartToFile(customer, customer.getName());
+    }
+
+    // Rewrites Items/CustomerCart.txt so each item has 1 updated line with its current quantity
+    private void saveCartToFile(CustomerClass customer, String oldCustomerName) {
         File file = new File("Items/CustomerCart.txt");
         ArrayList<String> otherCustomerLines = new ArrayList<>();
 
@@ -1001,19 +1159,28 @@ public class CustomerForm extends JFrame {
                 parent.mkdirs();
             }
 
+            // Keep all lines that belong to OTHER customers
             if (file.exists()) {
                 BufferedReader br = new BufferedReader(new FileReader(file));
                 String line;
                 while ((line = br.readLine()) != null) {
-                    if (line.trim().isEmpty()) continue;
+                    if (line.trim().isEmpty()) {
+                        continue;
+                    }
                     String[] parts = line.split("\\|");
-                    if (parts.length >= 5 && !parts[0].trim().equalsIgnoreCase(customer.getName().trim())) {
-                        otherCustomerLines.add(line);
+                    if (parts.length >= 5) {
+                        String rowOwner = parts[0].trim();
+                        boolean isCurrentCustomer = rowOwner.equalsIgnoreCase(customer.getName().trim())
+                                || (oldCustomerName != null && rowOwner.equalsIgnoreCase(oldCustomerName.trim()));
+                        if (!isCurrentCustomer) {
+                            otherCustomerLines.add(line);
+                        }
                     }
                 }
                 br.close();
             }
 
+            // Rewrite the file cleanly: other customers' lines + 1 line per item for this customer
             BufferedWriter bw = new BufferedWriter(new FileWriter(file, false));
             for (int i = 0; i < otherCustomerLines.size(); i++) {
                 bw.write(otherCustomerLines.get(i));
@@ -1021,7 +1188,12 @@ public class CustomerForm extends JFrame {
             }
             for (int i = 0; i < customer.cart.size(); i++) {
                 Item item = customer.cart.get(i);
-                bw.write(customer.getName() + "|" + item.getImagePath() + "|" + item.getName() + "|" + item.getSeller() + "|" + item.getPrice());
+                bw.write(customer.getName() + "|"
+                        + item.getImagePath() + "|"
+                        + item.getName() + "|"
+                        + item.getSeller() + "|"
+                        + item.getPrice() + "|"
+                        + item.getQuantity());
                 bw.newLine();
             }
             bw.close();
@@ -1033,6 +1205,31 @@ public class CustomerForm extends JFrame {
     private void clearCartFile(CustomerClass customer) {
         customer.cart.clear();
         saveCartToFile(customer);
+    }
+
+    // Reads the current available stock for a product from Items/Items.txt (-1 if not found)
+    private int getAvailableStock(String itemName, String seller) {
+        File file = new File("Items/Items.txt");
+        if (!file.exists()) {
+            return -1;
+        }
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                String[] parts = line.split("\\|");
+                if (parts.length >= 5
+                        && parts[1].trim().equalsIgnoreCase(itemName.trim())
+                        && parts[2].trim().equalsIgnoreCase(seller.trim())) {
+                    return Integer.parseInt(parts[4].trim());
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            return -1;
+        }
+        return -1;
     }
 
     // =========================================================================
@@ -1075,10 +1272,17 @@ public class CustomerForm extends JFrame {
                             sellerName,
                             Double.parseDouble(itemArray[3].trim())
                     );
-                    InsertItemsPnl.add(createProductCard(item, customer));
+
+                    // Read stock count if column 5 exists in Items.txt
+                    int availableStock = -1;
+                    if (itemArray.length >= 5) {
+                        availableStock = Integer.parseInt(itemArray[4].trim());
+                    }
+
+                    InsertItemsPnl.add(createProductCard(item, customer, availableStock));
                     matchCount++;
                 } catch (NumberFormatException ex) {
-                    JOptionPane.showMessageDialog(this, "Skipping product with invalid price: " + itemName);
+                    JOptionPane.showMessageDialog(this, "Skipping product with invalid number: " + itemName);
                 }
             }
             br.close();
@@ -1100,17 +1304,38 @@ public class CustomerForm extends JFrame {
         InsertItemsPnl.repaint();
     }
 
-    private JPanel createProductCard(Item item, CustomerClass customer) {
+    // Safely loads and scales a product image; shows "No Image" if the file is missing
+    private JLabel createImageLabel(String imagePath, int width, int height) {
+        JLabel lblImage = new JLabel();
+        lblImage.setHorizontalAlignment(SwingConstants.CENTER);
+        lblImage.setVerticalAlignment(SwingConstants.CENTER);
+        lblImage.setPreferredSize(new Dimension(width, height));
+        lblImage.setOpaque(true);
+        lblImage.setBackground(new Color(0xE8E5DF));
+
+        File imgFile = new File(imagePath);
+        if (imgFile.exists()) {
+            ImageIcon raw = new ImageIcon(imagePath);
+            if (raw.getIconWidth() > 0 && raw.getIconHeight() > 0) {
+                Image scaled = raw.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                lblImage.setIcon(new ImageIcon(scaled));
+                return lblImage;
+            }
+        }
+
+        // Fallback text when image file is missing or unreadable
+        lblImage.setText("No Image");
+        lblImage.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lblImage.setForeground(new Color(0x475569));
+        return lblImage;
+    }
+
+    private JPanel createProductCard(Item item, CustomerClass customer, int availableStock) {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(new Color(0x1E2942));
         card.setBorder(BorderFactory.createLineBorder(new Color(0x33415C), 1));
 
-        ImageIcon raw = new ImageIcon(item.getImagePath());
-        Image scaled = raw.getImage().getScaledInstance(360, 175, Image.SCALE_SMOOTH);
-        JLabel lblImage = new JLabel(new ImageIcon(scaled));
-        lblImage.setHorizontalAlignment(SwingConstants.CENTER);
-        lblImage.setOpaque(true);
-        lblImage.setBackground(new Color(0xE8E5DF));
+        JLabel lblImage = createImageLabel(item.getImagePath(), 360, 175);
         card.add(lblImage, BorderLayout.NORTH);
 
         JPanel body = new JPanel(new GridLayout(4, 1, 0, 6));
@@ -1132,22 +1357,34 @@ public class CustomerForm extends JFrame {
         lblPrice.setFont(new Font("SansSerif", Font.BOLD, 17));
         lblPrice.setForeground(Color.WHITE);
 
-        JLabel lblStock = new JLabel("In stock");
+        // Show real stock status from Items.txt
+        String stockText;
+        Color stockColor = new Color(0x94A3B8);
+        if (availableStock == 0) {
+            stockText = "Out of stock";
+            stockColor = new Color(0xF87171);
+        } else if (availableStock > 0) {
+            stockText = "In stock (" + availableStock + ")";
+        } else {
+            stockText = "In stock";
+        }
+        JLabel lblStock = new JLabel(stockText);
         lblStock.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        lblStock.setForeground(new Color(0x94A3B8));
+        lblStock.setForeground(stockColor);
 
         priceRow.add(lblPrice, BorderLayout.WEST);
         priceRow.add(lblStock, BorderLayout.EAST);
 
-        JButton btnAdd = new JButton("Add to cart");
+        JButton btnAdd = new JButton(availableStock == 0 ? "Out of stock" : "Add to cart");
         btnAdd.setUI(new javax.swing.plaf.basic.BasicButtonUI());
-        btnAdd.setBackground(new Color(0xF5A623));
-        btnAdd.setForeground(new Color(0x1A202C));
+        btnAdd.setBackground(availableStock == 0 ? new Color(0x475569) : new Color(0xF5A623));
+        btnAdd.setForeground(availableStock == 0 ? new Color(0xCBD5E1) : new Color(0x1A202C));
         btnAdd.setFont(new Font("SansSerif", Font.BOLD, 13));
         btnAdd.setFocusPainted(false);
         btnAdd.setOpaque(true);
         btnAdd.setContentAreaFilled(true);
         btnAdd.setBorderPainted(true);
+        btnAdd.setEnabled(availableStock != 0);
         btnAdd.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnAdd.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(0xFFF4D6), 2),
@@ -1162,7 +1399,18 @@ public class CustomerForm extends JFrame {
         resetTimer.setRepeats(false);
 
         btnAdd.addActionListener(e -> {
-            customer.cart.add(item);
+            // Check available stock before increasing quantity in cart
+            int stock = getAvailableStock(item.getName(), item.getSeller());
+            Item existing = customer.findCartItem(item.getName(), item.getSeller());
+            int currentQty = existing != null ? existing.getQuantity() : 0;
+
+            if (stock >= 0 && currentQty >= stock) {
+                JOptionPane.showMessageDialog(this, "Cannot add more. Only " + stock + " in stock.");
+                return;
+            }
+
+            // Adds item or increments quantity if already in cart, then rewrites CustomerCart.txt
+            customer.addToCart(item);
             saveCartToFile(customer);
             updateCartBadges(customer);
 
@@ -1182,8 +1430,9 @@ public class CustomerForm extends JFrame {
         return card;
     }
 
+    // Shows total item quantity (sum of quantities) on the My cart button
     private void updateCartBadges(CustomerClass customer) {
-        btnMyCart.setText("My cart (" + customer.cart.size() + ")");
+        btnMyCart.setText("My cart (" + customer.getTotalCartItems() + ")");
     }
 
     // =========================================================================
@@ -1222,38 +1471,22 @@ public class CustomerForm extends JFrame {
             }
         }
 
-        ArrayList<Item> uniqueItems = new ArrayList<>();
-        ArrayList<Integer> quantities = new ArrayList<>();
+        // Track unique sellers for the subtitle text
         ArrayList<String> uniqueSellers = new ArrayList<>();
-        double subtotal = 0.0;
 
+        // Put all cart rows inside a scrollable panel so long carts never clip off-screen
+        JPanel cartRowsPanel = new JPanel();
+        cartRowsPanel.setLayout(new BoxLayout(cartRowsPanel, BoxLayout.Y_AXIS));
+        cartRowsPanel.setOpaque(false);
+
+        // Loop directly through customer.cart (each Item already holds its own quantity)
         for (int i = 0; i < customer.cart.size(); i++) {
-            Item cartItem = customer.cart.get(i);
-            subtotal += cartItem.getPrice();
+            Item item = customer.cart.get(i);
+            int qty = item.getQuantity();
 
-            if (!uniqueSellers.contains(cartItem.getSeller())) {
-                uniqueSellers.add(cartItem.getSeller());
+            if (!uniqueSellers.contains(item.getSeller())) {
+                uniqueSellers.add(item.getSeller());
             }
-
-            int foundIndex = -1;
-            for (int j = 0; j < uniqueItems.size(); j++) {
-                if (uniqueItems.get(j).getName().equals(cartItem.getName())) {
-                    foundIndex = j;
-                    break;
-                }
-            }
-
-            if (foundIndex == -1) {
-                uniqueItems.add(cartItem);
-                quantities.add(1);
-            } else {
-                quantities.set(foundIndex, quantities.get(foundIndex) + 1);
-            }
-        }
-
-        for (int i = 0; i < uniqueItems.size(); i++) {
-            Item item = uniqueItems.get(i);
-            int qty = quantities.get(i);
 
             JPanel row = new JPanel(new BorderLayout(15, 0));
             row.setOpaque(false);
@@ -1266,11 +1499,7 @@ public class CustomerForm extends JFrame {
             JPanel left = new JPanel(new BorderLayout(15, 0));
             left.setOpaque(false);
 
-            Image scaled = new ImageIcon(item.getImagePath()).getImage().getScaledInstance(80, 70, Image.SCALE_SMOOTH);
-            JLabel lblImg = new JLabel(new ImageIcon(scaled));
-            lblImg.setPreferredSize(new Dimension(80, 70));
-            lblImg.setOpaque(true);
-            lblImg.setBackground(new Color(0xE8E5DF));
+            JLabel lblImg = createImageLabel(item.getImagePath(), 80, 70);
 
             JPanel info = new JPanel(new GridLayout(4, 1, 0, 2));
             info.setOpaque(false);
@@ -1283,9 +1512,22 @@ public class CustomerForm extends JFrame {
             lblSeller.setFont(new Font("SansSerif", Font.PLAIN, 11));
             lblSeller.setForeground(new Color(0xB8C0D6));
 
-            JLabel lblStock = new JLabel("In stock");
+            // Show live stock status for this item in the cart
+            int availableStock = getAvailableStock(item.getName(), item.getSeller());
+            String stockLabelText;
+            Color stockLabelColor = new Color(0xB8C0D6);
+            if (availableStock == -1) {
+                stockLabelText = "Unavailable (please remove)";
+                stockLabelColor = new Color(0xF87171);
+            } else if (availableStock == 0) {
+                stockLabelText = "Out of stock";
+                stockLabelColor = new Color(0xF87171);
+            } else {
+                stockLabelText = "In stock (" + availableStock + ")";
+            }
+            JLabel lblStock = new JLabel(stockLabelText);
             lblStock.setFont(new Font("SansSerif", Font.PLAIN, 10));
-            lblStock.setForeground(new Color(0xB8C0D6));
+            lblStock.setForeground(stockLabelColor);
 
             JButton btnRemove = new JButton("Remove");
             btnRemove.setFont(new Font("SansSerif", Font.PLAIN, 10));
@@ -1296,11 +1538,8 @@ public class CustomerForm extends JFrame {
             btnRemove.setBorder(null);
             btnRemove.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             btnRemove.addActionListener(e -> {
-                for (int j = customer.cart.size() - 1; j >= 0; j--) {
-                    if (customer.cart.get(j).getName().equals(item.getName())) {
-                        customer.cart.remove(j);
-                    }
-                }
+                // Remove this item completely and rewrite CustomerCart.txt
+                customer.removeFromCart(item.getName(), item.getSeller());
                 saveCartToFile(customer);
                 loadCartItems(customer);
             });
@@ -1323,12 +1562,8 @@ public class CustomerForm extends JFrame {
             btnMinus.setPreferredSize(new Dimension(42, 26));
             btnMinus.setFocusPainted(false);
             btnMinus.addActionListener(e -> {
-                for (int j = 0; j < customer.cart.size(); j++) {
-                    if (customer.cart.get(j).getName().equals(item.getName())) {
-                        customer.cart.remove(j);
-                        break;
-                    }
-                }
+                // Decrease quantity by 1 (or remove if 1) and rewrite CustomerCart.txt
+                customer.decreaseItemQuantity(item.getName(), item.getSeller());
                 saveCartToFile(customer);
                 loadCartItems(customer);
             });
@@ -1341,12 +1576,23 @@ public class CustomerForm extends JFrame {
             btnPlus.setPreferredSize(new Dimension(42, 26));
             btnPlus.setFocusPainted(false);
             btnPlus.addActionListener(e -> {
-                customer.cart.add(item);
+                // Check available stock before increasing quantity
+                int stock = getAvailableStock(item.getName(), item.getSeller());
+                if (stock == -1) {
+                    JOptionPane.showMessageDialog(this, "This product is no longer available.");
+                    return;
+                }
+                if (item.getQuantity() >= stock) {
+                    JOptionPane.showMessageDialog(this, "Cannot add more. Only " + stock + " in stock.");
+                    return;
+                }
+                // Increase quantity by 1 and rewrite CustomerCart.txt (no duplicate line!)
+                customer.increaseItemQuantity(item.getName(), item.getSeller());
                 saveCartToFile(customer);
                 loadCartItems(customer);
             });
 
-            JLabel lblRowTotal = new JLabel(String.format("$%.2f", item.getPrice() * qty));
+            JLabel lblRowTotal = new JLabel(String.format("$%.2f", item.getTotalPrice()));
             lblRowTotal.setFont(new Font("SansSerif", Font.BOLD, 12));
             lblRowTotal.setForeground(Color.WHITE);
 
@@ -1358,10 +1604,19 @@ public class CustomerForm extends JFrame {
 
             row.add(left, BorderLayout.WEST);
             row.add(right, BorderLayout.EAST);
-            OrderedItems.add(row);
+            cartRowsPanel.add(row);
         }
 
-        int totalItems = customer.cart.size();
+        JScrollPane cartScroll = new JScrollPane(cartRowsPanel);
+        cartScroll.setBorder(null);
+        cartScroll.setOpaque(false);
+        cartScroll.getViewport().setOpaque(false);
+        cartScroll.getVerticalScrollBar().setUnitIncrement(16);
+        cartScroll.setPreferredSize(new Dimension(0, 420));
+        OrderedItems.add(cartScroll);
+
+        int totalItems = customer.getTotalCartItems();
+        double subtotal = customer.getCartSubtotal();
         double shipping = totalItems > 0 ? 5.00 : 0.00;
         double grandTotal = subtotal + shipping;
 
@@ -1378,7 +1633,7 @@ public class CustomerForm extends JFrame {
         lblSubtotalVal.setText(String.format("$%.2f", subtotal));
         lblShippingVal.setText(String.format("$%.2f", shipping));
         lblTotalVal.setText(String.format("$%.2f", grandTotal));
-
+        new javax.swing.JTextField();
         updateCartBadges(customer);
 
         OrderedItems.revalidate();
