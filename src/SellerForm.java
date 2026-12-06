@@ -1224,7 +1224,7 @@ public class SellerForm extends JFrame {
             String[] orderInfo =
                     orderLines.get(orderIndex).split("\\|", -1);
 
-            orderInfo[8] = "Approved";
+            orderInfo[8] = "Accepted";
 
             orderLines.set(orderIndex, String.join("|", orderInfo));
 
