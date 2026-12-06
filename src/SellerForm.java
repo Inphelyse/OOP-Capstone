@@ -297,9 +297,6 @@ public class SellerForm extends JFrame {
             addStockToFile(username, productName, additionalStock);
         });
 
-
-
-
         // -- Log Out Button--
 
         LogOutSeller.addActionListener(e -> {
@@ -423,9 +420,7 @@ public class SellerForm extends JFrame {
 
     }
 
-    private void addStockToFile(String username,
-                                String productName,
-                                int additionalStock) {
+    private void addStockToFile(String username, String productName, int additionalStock) {
 
         File file = new File("Items/Items.txt");
 
