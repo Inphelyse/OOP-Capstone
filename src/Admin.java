@@ -327,6 +327,12 @@ public class Admin extends JFrame {
             accountPhoneNumBannedAcc.setText(bannedAccounts.get(row)[3]);
         });
 
+        courierAccountsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showCourierDeliveries();
+            }
+        });
+
         HomeBtn.addActionListener(e -> {
             showAccountCounts();
             loadUpdatedAct();
