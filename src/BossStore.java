@@ -116,7 +116,10 @@ public class BossStore extends JFrame{
         }
 
         switch (type) {
-            case "Admin" -> new Admin(account[1], type).setVisible(true);
+            case "Admin" -> {
+                AdminClass adminUser = new AdminClass(account[1], account[2], account[3], account[4]);
+                new Admin(adminUser.getName(), adminUser.readType()).setVisible(true);
+            }
             case "Seller" -> new SellerForm(account[1], type).setVisible(true);
             case "Courier" -> new CourierForm(account[1], type).setVisible(true);
             case "Customer" -> new CustomerForm(new CustomerClass(account[1], account[2],account[3], account[4])).setVisible(true);

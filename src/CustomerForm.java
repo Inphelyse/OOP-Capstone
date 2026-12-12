@@ -239,12 +239,12 @@ public class CustomerForm extends JFrame {
         JPanel addressCard = (JPanel) leftCol.getComponent(1);
 
         JLabel lblFullName = (JLabel) personalCard.getComponent(4);
-        JLabel lblEmail = (JLabel) personalCard.getComponent(6);
+        //JLabel lblEmail = (JLabel) personalCard.getComponent(6);
         JLabel lblPhone = (JLabel) personalCard.getComponent(8);
         JLabel lblType = (JLabel) personalCard.getComponent(10);
 
         lblFullName.setText(customer.getName());
-        lblEmail.setText(customer.getName().toLowerCase().replace(" ", ".") + "@amatobuzz.com");
+        //lblEmail.setText(customer.getName().toLowerCase().replace(" ", ".") + "@amatobuzz.com");
         lblPhone.setText(customer.getPhoneNum());
         lblType.setText(customer.readType());
 
@@ -392,7 +392,7 @@ public class CustomerForm extends JFrame {
 
                 customer.setPassword(newPass);
                 if (updateCustomerFile(customer.getName(), customer)) {
-                    JOptionPane.showMessageDialog(this, "Password updated in Persons/customer.txt!");
+                    JOptionPane.showMessageDialog(this, "Password changed!");
                 }
                 return;
             }

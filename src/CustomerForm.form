@@ -948,7 +948,7 @@
                         <properties>
                           <font size="10"/>
                           <foreground color="-4669482"/>
-                          <text value="Email address"/>
+                          <text value=""/>
                         </properties>
                       </component>
                       <component id="y121b" class="javax.swing.JLabel">
@@ -958,7 +958,7 @@
                         <properties>
                           <font size="13" style="1"/>
                           <foreground color="-1"/>
-                          <text value="maya.chen@example.com"/>
+                          <text value=""/>
                         </properties>
                       </component>
                       <component id="y140a" class="javax.swing.JLabel">
