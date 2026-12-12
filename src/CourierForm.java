@@ -66,7 +66,7 @@ public class CourierForm extends JFrame {
         btnReportCourier.addActionListener(e -> showPage("report"));
         setupReportFeedback(username);
         logOutCourier.addActionListener(e -> {
-            BossStore.showLogInPanel();
+            AmatoBuzz.showLogInPanel();
             this.dispose();
         });
 

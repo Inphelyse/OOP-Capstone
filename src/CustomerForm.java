@@ -128,7 +128,7 @@ public class CustomerForm extends JFrame {
         });
 
         logOutCustomer.addActionListener(d -> {
-            BossStore.showLogInPanel();
+            AmatoBuzz.showLogInPanel();
             this.dispose();
         });
 

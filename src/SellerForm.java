@@ -321,7 +321,7 @@ public class SellerForm extends JFrame {
         // -- Log Out Button--
 
         LogOutSeller.addActionListener(e -> {
-            BossStore.showLogInPanel();
+            AmatoBuzz.showLogInPanel();
             this.dispose();
         });
         showPage("dashboard");

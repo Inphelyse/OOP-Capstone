@@ -228,7 +228,7 @@ public class Admin extends JFrame {
         SellerDetailsPnl.setVisible(false);
 
         logOutAdmin.addActionListener(d->{
-            BossStore.showLogInPanel();
+            AmatoBuzz.showLogInPanel();
             this.dispose();
         });
 

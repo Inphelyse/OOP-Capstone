@@ -1,9 +1,8 @@
 import javax.swing.*;
 import java.io.*;
-import java.util.ArrayList;
 import java.util.Scanner;
 
-public class BossStore extends JFrame{
+public class AmatoBuzz extends JFrame{
     public static int size = 0;
 
     private JPanel panelMain;
@@ -24,7 +23,8 @@ public class BossStore extends JFrame{
     private JButton backToLogInButton;
     private JRadioButton courierRadioButton;
 
-    public BossStore(){
+    public AmatoBuzz(){
+        System.out.println("Welcome to AmatoBuzz. The buzzers");
         Files.defaultAccount();
         // Either seller or a customer (only choose one)
         ButtonGroup bg = new ButtonGroup();
@@ -161,7 +161,7 @@ public class BossStore extends JFrame{
     }
 
     public static void showLogInPanel() {
-        BossStore app = new BossStore();
+        AmatoBuzz app = new AmatoBuzz();
         app.setContentPane(app.panelMain);
         app.pack();
         app.setLocationRelativeTo(null);
@@ -178,7 +178,7 @@ public class BossStore extends JFrame{
     }
 
     public static void main(String[] args) {
-        BossStore app = new BossStore();
+        AmatoBuzz app = new AmatoBuzz();
         app.setContentPane(app.panelMain);
         app.pack();
         app.setLocationRelativeTo(null);
