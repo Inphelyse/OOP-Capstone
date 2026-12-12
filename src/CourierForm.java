@@ -50,7 +50,13 @@ public class CourierForm extends JFrame {
 
     private String attachedFileName = "None";
 
-    public CourierForm(String username, String _accountType) {
+    private Courier courierUser;
+
+    public CourierForm(Courier courier) {
+        this.courierUser = courier;
+        String username = courier.getName();
+        String _accountType = courier.readType();
+
         accountType.setText(username + " (" + _accountType + ")");
         greetUsername.setText("Hello, " + username);
         date.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy")));
@@ -393,44 +399,19 @@ public class CourierForm extends JFrame {
     }
 
     private boolean saveStatus(Delivery delivery, String newStatus) {
-        File file = ordersFile();
-        ArrayList<String> lines = new ArrayList<>();
-        boolean replaced = false;
-
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                if (!replaced && line.equals(delivery.sourceLine)) {
-                    String[] row = line.split("\\|", -1);
-                    row[8] = newStatus;
-                    String updated = String.join("|", row);
-                    lines.add(updated);
-                    delivery.sourceLine = updated;
-                    replaced = true;
-                } else {
-                    lines.add(line);
-                }
+        try {
+            String updt = courierUser.updateOrderStatus(delivery.sourceLine, newStatus);
+            if (updt == null) {
+                System.out.println("not found");
+                JOptionPane.showMessageDialog(this, "The order was not found");
+                return false;
             }
+            delivery.sourceLine = updt;
+            return true;
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Could not update the selected order.");
+            JOptionPane.showMessageDialog(this, "Error");
             return false;
         }
-
-        if (!replaced) {
-            JOptionPane.showMessageDialog(this, "Selected order was not found in the order file.");
-            return false;
-        }
-
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(file, false))) {
-            for (int i = 0; i < lines.size(); i++) {
-                bw.write(lines.get(i));
-                bw.newLine();
-            }
-        } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Could not update the selected order.");
-            return false;
-        }
-        return true;
     }
 
     private static class Delivery {

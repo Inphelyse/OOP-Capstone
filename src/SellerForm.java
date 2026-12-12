@@ -123,8 +123,12 @@ public class SellerForm extends JFrame {
 
     private String attachedFileName = "None";
 
+    private Seller sellerUser;
 
-    public SellerForm(String username, String _accountType) {
+    public SellerForm(Seller seller) {
+        this.sellerUser = seller;
+        String username = seller.getName();
+        String _accountType = seller.readType();
 
         accountType.setText(username + " (" + _accountType + ")");
         greetUsername.setText("Hello, " + username);
@@ -477,73 +481,22 @@ public class SellerForm extends JFrame {
     }
 
     private void addStockToFile(String username, String productName, int additionalStock) {
-
-        File file = new File("Items/Items.txt");
-
         try {
+            int updatedQuantity = sellerUser.addStock(productName, additionalStock);
 
-            List<String> lines = Files.readAllLines(file.toPath());
-
-            boolean productFound = false;
-            int updatedQuantity = 0;
-
-            for (int i = 0; i < lines.size(); i++) {
-
-                String[] itemInfo = lines.get(i).split("\\|", -1);
-
-                if (itemInfo.length < 5) {
-                    continue;
-                }
-
-                if (itemInfo[1].trim().equals(productName)
-                        && itemInfo[2].trim().equalsIgnoreCase(username)) {
-
-                    int currentQuantity = Integer.parseInt(itemInfo[4].trim());
-
-                    updatedQuantity = currentQuantity + additionalStock;
-
-                    // Update quantity
-                    itemInfo[4] = String.valueOf(updatedQuantity);
-
-                    // Rebuild the product record
-                    lines.set(i, String.join("|", itemInfo));
-
-                    productFound = true;
-                    break;
-                }
-            }
-
-            if (productFound) {
-
-                Files.write(file.toPath(), lines);
-
-                // Refresh table and counters
+            if (updatedQuantity >= 0) {
+                System.out.println("access stock");
                 generateProductTable(username);
-
-                // Update displayed details
                 pdQuantity.setText(String.valueOf(updatedQuantity));
-
-                // Clear input
                 quantityfield.setText("");
-
-                // Keep Product Details visible
                 ProductDetails.setVisible(true);
-
-                JOptionPane.showMessageDialog(null,
-                        "Stock successfully added!");
-
+                JOptionPane.showMessageDialog(null, "Stock successfully added!");
             } else {
-
-                JOptionPane.showMessageDialog(null,
-                        "Product not found!");
-
+                JOptionPane.showMessageDialog(null, "Product not found!");
             }
-
         } catch (IOException | NumberFormatException ex) {
             ex.printStackTrace();
-
-            JOptionPane.showMessageDialog(null,
-                    "Error updating stock!");
+            JOptionPane.showMessageDialog(null, "Error!");
         }
     }
 

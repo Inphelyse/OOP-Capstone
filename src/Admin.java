@@ -156,7 +156,15 @@ public class Admin extends JFrame {
     // Admin name
     private String adminUsername;
 
-    public Admin(String username, String _accountType){
+    private AdminClass adminUser;
+
+    public Admin(AdminClass admin){
+        this.adminUser = admin;
+        String username = admin.getName();
+        String _accountType = admin.readType();
+
+        accountType.setText(username + " (" + _accountType + ")");
+
         adminUsername = username;
 
         accountType.setText(username + " (" + _accountType + ")");
@@ -1017,10 +1025,8 @@ public class Admin extends JFrame {
         try {
             System.out.println("unbanning acc");
 
-            Files.unbanAccount(account[0], account[1]);
-
             // This is for saving the action (unbanning) to the history
-            Files.saveHistory("Unbanned", account[1], account[0], adminUsername);
+            adminUser.unbanAccount(account);
 
             refreshAccounts();
 
@@ -1045,10 +1051,8 @@ public class Admin extends JFrame {
 
         try {
             System.out.println("Banning acc");
-            Files.banAccount(role, account, reason);
-
             // This is for saving the action (banning) to the history
-            Files.saveHistory("Banned", account[1], account[0], adminUsername);
+            adminUser.banAccount(account, reason);
 
             refreshAccounts();
 
@@ -1073,9 +1077,8 @@ public class Admin extends JFrame {
 
         try {
             System.out.println("Test account removal");
-            Files.removeAccount(role, account, reason);
 
-            Files.saveHistory("Removed", account[1], account[0], adminUsername);
+            adminUser.removeAccount(account, reason);
 
             refreshAccounts();
 

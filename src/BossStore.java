@@ -116,12 +116,10 @@ public class BossStore extends JFrame{
         }
 
         switch (type) {
-            case "Admin" -> {
-                AdminClass adminUser = new AdminClass(account[1], account[2], account[3], account[4]);
-                new Admin(adminUser.getName(), adminUser.readType()).setVisible(true);
-            }
-            case "Seller" -> new SellerForm(account[1], type).setVisible(true);
-            case "Courier" -> new CourierForm(account[1], type).setVisible(true);
+            case "Admin" -> new Admin(new AdminClass(account[1], account[2], account[3], account[4])).setVisible(true);
+            case "Seller" -> new SellerForm(new Seller(account[1], account[2], account[3], account[4])).setVisible(true);
+            case "Courier" -> new CourierForm(new Courier(account[1], account[2], account[3], account[4])).setVisible(true);
+//            case "Courier" -> new CourierForm(account[1], type).setVisible(true);
             case "Customer" -> new CustomerForm(new CustomerClass(account[1], account[2],account[3], account[4])).setVisible(true);
             default -> {
                 JOptionPane.showMessageDialog(this, "Welcome, " + username + "! (" + type + ") Wala pay panel for Customer");
